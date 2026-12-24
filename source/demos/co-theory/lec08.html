@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>计组期末串讲 · 第 8 讲 总线与异常中断</title>
+<style>
+:root{
+  --paper:#E7ECF3;--paper-2:#F4F7FA;--grid:#D2DBE7;--grid-bold:#C2CEDE;
+  --ink:#152438;--ink-2:#41556F;--ink-3:#7488A1;
+  --blue:#1D5FC4;--blue-soft:#D6E3F8;--red:#C4342A;--red-soft:#F7DDDA;
+  --mark:#FFE486;--green:#1F7A5C;--amber:#B5761A;--line:#BFCAD9;
+  --sans:"PingFang SC","Hiragino Sans GB","Source Han Sans SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;
+  --math:Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#AFBAC9}
+body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:720px;position:relative;transform-origin:center center;
+  background:var(--paper);box-shadow:0 18px 60px rgba(10,25,45,.35);overflow:hidden}
+#stage::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),
+    linear-gradient(var(--grid-bold) 1px,transparent 1px),linear-gradient(90deg,var(--grid-bold) 1px,transparent 1px);
+  background-size:24px 24px,24px 24px,120px 120px,120px 120px;opacity:.55}
+.slide{position:absolute;inset:0;z-index:1;padding:56px 76px 78px;display:none;flex-direction:column}
+.slide.on{display:flex}
+.tag{display:flex;align-items:baseline;gap:12px;margin-bottom:26px;flex:0 0 auto}
+.tag .num{font-family:var(--math);font-size:15px;color:var(--blue);letter-spacing:.04em}
+.tag .txt{font-size:14px;color:var(--ink-3);letter-spacing:.06em}
+.tag .rule{flex:1;height:1px;background:var(--line)}
+h1{font-size:42px;line-height:1.28;font-weight:700;letter-spacing:-.01em;margin-bottom:8px}
+h1.tight{font-size:34px}
+h2{font-size:27px;line-height:1.4;font-weight:600;color:var(--ink-2);margin-bottom:22px}
+.sub{font-size:19px;line-height:1.65;color:var(--ink-2);max-width:56em}
+p.body{font-size:20px;line-height:1.75;color:var(--ink-2);max-width:44em;margin-bottom:16px}
+.small{font-size:16px;line-height:1.6;color:var(--ink-3)}
+b{font-weight:700;color:var(--ink)}
+/* 深色背景上的加粗字：改成白色，否则与底色同色看不见 */
+.divider b,.box.dark b,.dark b{color:#fff}
+.mk{background:linear-gradient(transparent 58%,var(--mark) 58%,var(--mark) 94%,transparent 94%);padding:0 2px;font-weight:600;color:var(--ink)}
+.rd{color:var(--red);font-weight:600}.bl{color:var(--blue);font-weight:600}.gr{color:var(--green);font-weight:600}
+.body-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.center{align-items:center;text-align:center}
+.foot{position:absolute;left:76px;right:76px;bottom:26px;display:flex;align-items:center;gap:16px;z-index:2}
+.rail{flex:1;display:flex;gap:5px}
+.rail div{height:3px;flex:1;background:var(--line);border-radius:2px;transition:background .25s}
+.rail div.act{background:var(--blue)}.rail div.done{background:var(--ink-3)}
+.pg{font-family:var(--math);font-size:13px;color:var(--ink-3);min-width:56px;text-align:right}
+.divider{background:var(--ink);padding:0}
+.divider::after{content:"";position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+  background-size:24px 24px}
+.divider .inner{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 90px}
+.divider .pn{font-family:var(--math);font-size:76px;color:var(--blue);line-height:1;margin-bottom:18px;opacity:.9}
+.divider h1{color:#fff;font-size:46px;margin-bottom:16px}
+.divider .sub{color:#9FB2C9;font-size:20px;max-width:40em}
+.divider .qq{margin-top:30px;padding-left:20px;border-left:3px solid var(--red);color:#E8B4AE;font-size:17px;line-height:1.6;max-width:40em}
+.box{background:var(--paper-2);border:1px solid var(--line);padding:20px 24px}
+.box.blue{border-color:#A9C4EC;background:#EAF1FC}
+.box.red{border-color:#E4B2AC;background:#FCEFED}
+.box.amber{border-color:#DEC08A;background:#FDF4E3}
+.box.green{border-color:#9CC7B4;background:#E6F3EC}
+.box.dark{background:var(--ink);border:none;color:#DCE5F0}
+.box h3{font-size:17px;margin-bottom:10px;font-weight:700}
+.hdg{font-size:15px;color:var(--ink-3);margin-bottom:10px;font-weight:600}
+.cols{display:flex;gap:20px;align-items:stretch}
+.cols>*{flex:1;min-width:0}
+.prob{border-left:4px solid var(--red);padding:14px 0 14px 20px;background:linear-gradient(90deg,var(--red-soft),transparent 70%)}
+.prob .l{font-size:14px;color:var(--red);font-weight:700;margin-bottom:6px}
+.prob .t{font-size:20px;line-height:1.5;color:var(--ink)}
+.fix{border-left:4px solid var(--blue);padding:14px 0 14px 20px;background:linear-gradient(90deg,var(--blue-soft),transparent 70%)}
+.fix .l{font-size:14px;color:var(--blue);font-weight:700;margin-bottom:6px}
+.fix .t{font-size:20px;line-height:1.5;color:var(--ink)}
+.case{border:1px solid var(--line);background:#fff;padding:0;overflow:hidden}
+.case .hd{background:var(--ink);color:#fff;padding:8px 16px;font-size:14px;font-weight:600;display:flex;justify-content:space-between}
+.case .hd span{color:#9FB2C9;font-weight:400}
+.case .bd{padding:14px 18px;font-size:15px;line-height:1.7;color:var(--ink-2)}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th{text-align:left;font-weight:600;color:var(--ink-3);font-size:14px;padding:8px 13px;border-bottom:2px solid var(--line)}
+td{padding:10px 13px;border-bottom:1px solid var(--line);color:var(--ink-2);vertical-align:top;line-height:1.55}
+td b{color:var(--ink)}
+table.dense td{padding:6px 11px;line-height:1.45}
+table.dense th{padding:5px 11px}
+tr:last-child td{border-bottom:none}
+.demo{background:#fff;border:1px solid var(--line);padding:16px 20px}
+.ctrl label{display:flex;justify-content:space-between;font-size:14px;color:var(--ink-2);margin-bottom:5px}
+.ctrl label span{font-family:var(--math);color:var(--blue);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--blue);height:20px;cursor:pointer}
+button{font-family:var(--sans);font-size:14px;padding:8px 16px;border:1px solid var(--blue);
+  background:var(--blue);color:#fff;cursor:pointer;font-weight:600;transition:opacity .15s}
+button:hover{opacity:.85}
+button.ghost{background:transparent;color:var(--blue)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+canvas{display:block}
+.readout{font-family:var(--math);font-size:15px;color:var(--ink-2)}
+ul.pl{list-style:none;font-size:18px;line-height:1.85;color:var(--ink-2)}
+ul.pl li{padding-left:24px;position:relative;margin-bottom:5px}
+ul.pl li::before{content:"";position:absolute;left:4px;top:13px;width:7px;height:7px;background:var(--blue)}
+ul.pl li.x::before{background:var(--red)}
+ul.pl li.g::before{background:var(--green)}
+.deb{display:flex;gap:0;align-items:stretch}
+.deb>div{flex:1;padding:14px 18px}
+.deb .a{background:#EAF1FC;border-left:4px solid var(--blue)}
+.deb .b{background:#FCEFED;border-left:4px solid var(--red)}
+.deb h3{font-size:15px;margin-bottom:8px}
+#hlp{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);font-size:12px;
+  color:#3A4A5E;background:rgba(255,255,255,.8);padding:5px 14px;border-radius:12px;z-index:99}
+.ov{text-decoration:overline;text-decoration-thickness:1.5px}
+.ov+.ov{margin-left:3px}
+.st{visibility:hidden}.st.shown{visibility:visible}
+.two{display:flex;gap:34px;align-items:flex-start}
+table.tt{font-size:17px;border-collapse:collapse;width:auto}
+table.tt th,table.tt td{text-align:center;padding:5px 20px}
+svg text{font-family:inherit}
+.eq{font-family:var(--math);font-size:23px;line-height:1.9;color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage"></div></div>
+<script>
+/* 幻灯片数组。每项 {p:分区下标(-1=不属于任何分区), d:1 表示分节页, h:`HTML`} */
+const S=[];
+const P=["总线与IO","异常中断","收尾"];
+</script>
+<script>
+/* ===== 封面 ===== */
+S.push({"p": -1, "h": "<div class=\"body-wrap center\">\n<div style=\"font-family:var(--math);font-size:15px;color:var(--blue);letter-spacing:.14em;margin-bottom:24px\">COMPUTER ORGANIZATION · FINAL REVIEW · 08<\/div>\n<h1 style=\"font-size:50px;line-height:1.25;margin-bottom:20px\">计组理论期末 · 题型串讲<br>第 8 讲　总线、I/O 与异常中断<\/h1>\n<div style=\"width:90px;height:4px;background:var(--red);margin-bottom:24px\"><\/div>\n<div style=\"font-size:19px;color:#5B6777\">全是概念和小计算，选择题为主<\/div><\/div>"});
+S.push({"p": 0, "h": "<div class=\"tag\"><span class=\"num\">考情<\/span><span class=\"txt\">分值不大，白给分别丢<\/span><div class=\"rule\"><\/div><\/div><div class=\"body-wrap\"><table class=\"tt \"><tr><th>试卷<\/th><th>考什么<\/th><\/tr><tr><td>2015–16<\/td><td>选择：I/O 编址方式、系统总线；简答：磁盘＋DMA（第 7 讲）<\/td><\/tr><tr><td>2020–21<\/td><td>选择：鼠标键盘用什么传输方式<\/td><\/tr><tr><td>2025–26<\/td><td>选择：异常和中断的区别<\/td><\/tr><\/table><div class=\"box red\" style=\"padding:9px 18px;margin-top:20px;font-size:20px\">重点背四样：<b>三种传输方式、异常和中断怎么分、中断过程、I/O 编址<\/b>。<\/div><\/div>"});
+S.push({"p": 0, "d": 1, "h": "<div class=\"inner\"><div class=\"pn\">01<\/div><h1>总线与 I/O<\/h1><div class=\"sub\">CPU 怎么和外面的设备打交道。<\/div><\/div>"});
+S.push({"p": 0, "h": "<div class=\"tag\"><span class=\"num\">总线<\/span><span class=\"txt\">① 什么是系统总线<\/span><div class=\"rule\"><\/div><\/div><div class=\"body-wrap\"><svg width=\"830\" height=\"165\" viewBox=\"0 0 830 165\" style=\"flex:none\"><rect x=\"20\" y=\"20\" width=\"150\" height=\"56\" rx=\"6\" fill=\"#DCE8FB\" stroke=\"#1D5FC4\" stroke-width=\"2\"/><text x=\"95\" y=\"55\" font-size=\"18\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\">CPU<\/text><rect x=\"230\" y=\"20\" width=\"150\" height=\"56\" rx=\"6\" fill=\"#DDF1E4\" stroke=\"#1D5FC4\" stroke-width=\"2\"/><text x=\"305\" y=\"55\" font-size=\"18\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\">主存<\/text><rect x=\"440\" y=\"20\" width=\"150\" height=\"56\" rx=\"6\" fill=\"#FBF0C4\" stroke=\"#1D5FC4\" stroke-width=\"2\"/><text x=\"515\" y=\"55\" font-size=\"18\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\">I/O 接口<\/text><rect x=\"650\" y=\"20\" width=\"150\" height=\"56\" rx=\"6\" fill=\"#FBF0C4\" stroke=\"#1D5FC4\" stroke-width=\"2\"/><text x=\"725\" y=\"55\" font-size=\"18\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\">I/O 接口<\/text><rect x=\"20\" y=\"120\" width=\"780\" height=\"30\" rx=\"6\" fill=\"#F9DCD8\" stroke=\"#C4342A\" stroke-width=\"1.6\"/><text x=\"410\" y=\"141\" font-size=\"15\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\">系统总线 ＝ 数据总线 ＋ 地址总线 ＋ 控制总线<\/text><path d=\"M95 76L95 120\" fill=\"none\" stroke=\"#1D5FC4\" stroke-width=\"2.4\"/><path d=\"M305 76L305 120\" fill=\"none\" stroke=\"#1D5FC4\" stroke-width=\"2.4\"/><path d=\"M515 76L515 120\" fill=\"none\" stroke=\"#1D5FC4\" stroke-width=\"2.4\"/><path d=\"M725 76L725 120\" fill=\"none\" stroke=\"#1D5FC4\" stroke-width=\"2.4\"/><\/svg><div style=\"font-size:19px;line-height:2.1;margin-top:14px\"><p>总线是多个部件<b>共用<\/b>的传输线，同一时刻只能一个部件往上发。<\/p><p class=\"st\" data-o=\"1\">按位置分：<b>片内总线<\/b>（CPU 内部）／<b class=\"rd\">系统总线<\/b>（CPU、主存、I/O 之间）／<b>通信总线<\/b>（计算机之间或与其他系统）<\/p><\/div><\/div>"});
+S.push({"p": 0, "h": "<div class=\"tag\"><span class=\"num\">总线<\/span><span class=\"txt\">② 仲裁、定时、带宽<\/span><div class=\"rule\"><\/div><\/div><div class=\"body-wrap\"><table class=\"tt \"><tr><th><\/th><th><\/th><th><\/th><th><\/th><\/tr><tr><td>仲裁<\/td><td>链式查询：线少、优先级固定<\/td><td>计数器定时查询：较公平<\/td><td>独立请求：响应最快、线多<\/td><\/tr><tr><td>定时<\/td><td>同步：统一时钟，简单，迁就慢设备<\/td><td>异步：请求／应答握手，适应不同速度<\/td><td>半同步：同步＋“等待”信号<\/td><\/tr><\/table><div class=\"st\" data-o=\"1\" style=\"font-size:21px;line-height:1.8;margin-top:20px\"><b class=\"rd\">带宽 ＝ 一次传的字节数 ÷ 一次用的时间<\/b><\/div><div class=\"st\" data-o=\"2\" style=\"font-size:19px;line-height:1.8;margin-top:4px\">例：数据线 16 位，时钟 50MHz，一次占 4 拍 → 2B ÷ 80ns ＝ <b>25MB/s<\/b><\/div><div class=\"st\" data-o=\"3\" style=\"font-size:19px;line-height:1.8;margin-top:4px\">串行口：1 起始＋7 数据＋1 校验＋1 停止，每秒 480 字符 → 480×10 ＝ <b>4800 bps<\/b><span class=\"small\">（参考习题 8）<\/span><\/div><\/div>"});
+S.push({"p": 0, "h": "<div class=\"tag\"><span class=\"num\">I/O<\/span><span class=\"txt\">③ I/O 地址怎么编<\/span><div class=\"rule\"><\/div><\/div><div class=\"body-wrap\"><table class=\"tt \"><tr><th>方式<\/th><th>做法<\/th><th>指令<\/th><\/tr><tr><td>统一编址（存储器映射）<\/td><td>I/O 端口占一部分主存地址<\/td><td>不需要专门指令，用 <b>lw / sw<\/b><\/td><\/tr><tr><td>独立编址<\/td><td>I/O 有自己单独的地址空间<\/td><td>需要专门的 I/O 指令（如 x86 的 in / out）<\/td><\/tr><\/table><div class=\"box red st\" data-o=\"1\" style=\"padding:9px 18px;margin-top:20px;font-size:20px\"><b class=\"rd\">MIPS 用统一编址<\/b>（P7 里访问 Timer 就是 lw / sw）。<\/div><\/div>"});
+S.push({"p": 0, "h": "<div class=\"tag\"><span class=\"num\">I/O<\/span><span class=\"txt\">④ 三种传输方式：CPU 花多少功夫<\/span><div class=\"rule\"><\/div><\/div><div class=\"body-wrap\"><svg width=\"740\" height=\"140\" viewBox=\"0 0 740 140\" style=\"flex:none\"><text x=\"10\" y=\"32\" font-size=\"17\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"start\">程序查询<\/text><rect x=\"150\" y=\"10\" width=\"95\" height=\"32\" rx=\"0\" fill=\"#F9DCD8\" stroke=\"#8A96A8\" stroke-width=\"1\"/><text x=\"197.5\" y=\"31\" font-size=\"13\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\">查：好了？<\/text><rect x=\"245\" y=\"10\" width=\"95\" height=\"32\" rx=\"0\" fill=\"#F9DCD8\" stroke=\"#8A96A8\" stroke-width=\"1\"/><text x=\"292.5\" y=\"31\" font-size=\"13\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\">查：好了？<\/text><rect x=\"340\" y=\"10\" width=\"95\" height=\"32\" rx=\"0\" fill=\"#F9DCD8\" stroke=\"#8A96A8\" stroke-width=\"1\"/><text x=\"387.5\" y=\"31\" font-size=\"13\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\">查：好了？<\/text><rect x=\"435\" y=\"10\" width=\"95\" height=\"32\" rx=\"0\" fill=\"#F9DCD8\" stroke=\"#8A96A8\" stroke-width=\"1\"/><text x=\"482.5\" y=\"31\" font-size=\"13\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\">查：好了？<\/text><rect x=\"530\" y=\"10\" width=\"70\" height=\"32\" rx=\"0\" fill=\"#FBF0C4\" stroke=\"#8A96A8\" stroke-width=\"1\"/><text x=\"565.0\" y=\"31\" font-size=\"13\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\">传数据<\/text><rect x=\"600\" y=\"10\" width=\"130\" height=\"32\" rx=\"0\" fill=\"#DDF1E4\" stroke=\"#8A96A8\" stroke-width=\"1\"/><text x=\"665.0\" y=\"31\" font-size=\"13\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\">主程序<\/text><g class=\"st\" data-o=\"1\"><text x=\"10\" y=\"78\" font-size=\"17\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"start\">程序中断<\/text><rect x=\"150\" y=\"56\" width=\"230\" height=\"32\" rx=\"0\" fill=\"#DDF1E4\" stroke=\"#8A96A8\" stroke-width=\"1\"/><text x=\"265.0\" y=\"77\" font-size=\"13\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\">主程序（设备自己准备）<\/text><rect x=\"380\" y=\"56\" width=\"90\" height=\"32\" rx=\"0\" fill=\"#FBF0C4\" stroke=\"#8A96A8\" stroke-width=\"1\"/><text x=\"425.0\" y=\"77\" font-size=\"13\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\">中断服务<\/text><rect x=\"470\" y=\"56\" width=\"150\" height=\"32\" rx=\"0\" fill=\"#DDF1E4\" stroke=\"#8A96A8\" stroke-width=\"1\"/><text x=\"545.0\" y=\"77\" font-size=\"13\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\">主程序<\/text><rect x=\"620\" y=\"56\" width=\"90\" height=\"32\" rx=\"0\" fill=\"#FBF0C4\" stroke=\"#8A96A8\" stroke-width=\"1\"/><text x=\"665.0\" y=\"77\" font-size=\"13\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\">中断服务<\/text><rect x=\"710\" y=\"56\" width=\"20\" height=\"32\" rx=\"0\" fill=\"#DDF1E4\" stroke=\"#8A96A8\" stroke-width=\"1\"/><text x=\"720.0\" y=\"77\" font-size=\"13\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\"><\/text><\/g><g class=\"st\" data-o=\"2\"><text x=\"10\" y=\"124\" font-size=\"17\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"start\">DMA<\/text><rect x=\"150\" y=\"102\" width=\"50\" height=\"32\" rx=\"0\" fill=\"#F9DCD8\" stroke=\"#8A96A8\" stroke-width=\"1\"/><text x=\"175.0\" y=\"123\" font-size=\"13\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\">预处理<\/text><rect x=\"200\" y=\"102\" width=\"460\" height=\"32\" rx=\"0\" fill=\"#DDF1E4\" stroke=\"#8A96A8\" stroke-width=\"1\"/><text x=\"430.0\" y=\"123\" font-size=\"13\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\">主程序（数据由 DMA 控制器直接搬）<\/text><rect x=\"660\" y=\"102\" width=\"70\" height=\"32\" rx=\"0\" fill=\"#F9DCD8\" stroke=\"#8A96A8\" stroke-width=\"1\"/><text x=\"695.0\" y=\"123\" font-size=\"13\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\">后处理<\/text><\/g><\/svg><div class=\"st\" data-o=\"3\" style=\"margin-top:16px\"><table class=\"tt \"><tr><th>方式<\/th><th>CPU 参与<\/th><th>适合<\/th><\/tr><tr><td>程序查询<\/td><td>CPU 一直问<\/td><td>最简单、效率最低<\/td><\/tr><tr><td>程序中断<\/td><td>每传一次打断一次<\/td><td><b>鼠标、键盘<\/b>这类低速、随机设备<\/td><\/tr><tr><td>DMA<\/td><td>只在一批的开头和结尾<\/td><td><b>磁盘<\/b>这类高速、成批数据<\/td><\/tr><\/table><\/div><\/div>"});
+S.push({"p": 0, "h": "<div class=\"tag\"><span class=\"num\">例 1<\/span><span class=\"txt\">三道选择题<\/span><div class=\"rule\"><\/div><\/div><div class=\"body-wrap\"><div class=\"prob\"><div class=\"l\">2015–16 ①<\/div><div class=\"t\" style=\"font-size:16px;line-height:1.7\">对于 MIPS CPU，内存和 I/O 采用的编址方式是（　）<br>A. 独立编址　B. 统一编址　C. 混合编址　D. 以上都不是<\/div><\/div><div class=\"st\" data-o=\"1\" style=\"font-size:18px;line-height:1.8;margin-top:4px\"><b class=\"rd\">B<\/b><\/div><div class=\"prob\"><div class=\"l\">2015–16 ②<\/div><div class=\"t\" style=\"font-size:16px;line-height:1.7\">系统总线是（　）<br>A. CPU、主存、I/O 部件之间传送信息的总线　B. 计算机与打印机的总线<br>C. 连接 CPU 内部各部件的总线　D. 计算机系统之间或与其他系统之间的通信总线<\/div><\/div><div class=\"st\" data-o=\"2\" style=\"font-size:18px;line-height:1.8;margin-top:4px\"><b class=\"rd\">A<\/b><\/div><div class=\"prob\"><div class=\"l\">2020–21<\/div><div class=\"t\" style=\"font-size:16px;line-height:1.7\">鼠标、键盘要及时处理输入，最合适的传输方式是（　）<br>A. 程序查询　B. 中断　C. DMA　D. I/O 通道<\/div><\/div><div class=\"st\" data-o=\"3\" style=\"font-size:18px;line-height:1.8;margin-top:4px\"><b class=\"rd\">B<\/b><\/div><\/div>"});
+S.push({"p": 0, "h": "<div class=\"tag\"><span class=\"num\">I/O<\/span><span class=\"txt\">⑤ 能不能用中断／DMA：比时间<\/span><div class=\"rule\"><\/div><\/div><div class=\"body-wrap\"><div class=\"prob\"><div class=\"l\">参考习题 8<\/div><div class=\"t\" style=\"font-size:17px;line-height:1.7\">设备最高每秒传送 40000 次，中断处理程序执行时间 40μs。能否用中断方式？<\/div><\/div><div class=\"st\" data-o=\"1\" style=\"font-size:20px;line-height:1.8;margin-top:14px\">每 1÷40000 ＝ <b>25μs<\/b> 来一次数据，处理要 40μs → <b class=\"rd\">不能，会丢数据<\/b><\/div><div style=\"height:16px\"><\/div><div class=\"prob\"><div class=\"l\">参考习题 8<\/div><div class=\"t\" style=\"font-size:17px;line-height:1.7\">磁盘 3000RPM，每道 8 扇区、每扇区 1KB，一次传 16 位。一条指令最长 25μs，能否等指令结束才响应 DMA？<\/div><\/div><div class=\"st\" data-o=\"2\" style=\"font-size:20px;line-height:1.8;margin-top:14px\">传输率 ＝ 8×1KB×50 ＝ 400KB/s → 每 <b>5μs<\/b> 一次请求<\/div><div class=\"st\" data-o=\"3\" style=\"font-size:20px;line-height:1.8;margin-top:4px\"><b class=\"rd\">不能<\/b>。要在<b>每个存取周期结束<\/b>时就响应 DMA。<\/div><\/div>"});
+S.push({"p": 1, "d": 1, "h": "<div class=\"inner\"><div class=\"pn\">02<\/div><h1>异常与中断<\/h1><div class=\"sub\">程序正走着，被打断了。<\/div><\/div>"});
+S.push({"p": 1, "h": "<div class=\"tag\"><span class=\"num\">异常中断<\/span><span class=\"txt\">① 怎么区分：看来源<\/span><div class=\"rule\"><\/div><\/div><div class=\"body-wrap\"><table class=\"tt \"><tr><th>类型<\/th><th>来源<\/th><th>例子<\/th><\/tr><tr><td>异常（内部中断）<\/td><td><b>CPU 执行指令时<\/b>自己出的事<\/td><td>算术溢出、缺页、地址没对齐、非法指令、系统调用<\/td><\/tr><tr><td>中断（外部中断）<\/td><td><b>CPU 外面<\/b>的设备发来的请求<\/td><td>I/O 完成、键盘鼠标输入、定时器到点<\/td><\/tr><\/table><div class=\"st\" data-o=\"1\" style=\"font-size:20px;line-height:1.8;margin-top:20px\">异常和<b>当前指令有关<\/b>（同步）；中断和当前指令<b>无关<\/b>，什么时候来说不准（异步）。<\/div><div class=\"box red st\" data-o=\"2\" style=\"padding:9px 18px;margin-top:14px;font-size:20px\"><b class=\"rd\">溢出、缺页、syscall 都算异常<\/b>；I/O 请求算中断。<\/div><\/div>"});
+S.push({"p": 1, "h": "<div class=\"tag\"><span class=\"num\">例 2<\/span><span class=\"txt\">2025–2026 选择第 10 题<\/span><div class=\"rule\"><\/div><\/div><div class=\"body-wrap\"><div class=\"prob\"><div class=\"l\">异常和中断<\/div><div class=\"t\" style=\"font-size:17px;line-height:1.7\">下列说法正确的是（　）<br>A. 缺页属于一种异常（内中断），通常由程序执行触发<br>B. 算术溢出属于外部中断<br>C. I/O 设备请求属于异常<br>D. 系统调用不属于异常处理机制<\/div><\/div><div class=\"st\" data-o=\"1\" style=\"font-size:22px;line-height:1.8;margin-top:20px\"><b class=\"rd\">选 A<\/b><\/div><div class=\"st\" data-o=\"2\" style=\"font-size:19px;line-height:1.8;margin-top:8px\">B：溢出是内部异常。C：I/O 请求是外部中断。D：syscall 就是靠异常机制进内核的。<\/div><\/div>"});
+S.push({"p": 1, "h": "<div class=\"tag\"><span class=\"num\">异常中断<\/span><span class=\"txt\">② 一次中断的过程<\/span><div class=\"rule\"><\/div><\/div><div class=\"body-wrap\"><svg width=\"880\" height=\"180\" viewBox=\"0 0 880 180\" style=\"flex:none\"><rect x=\"10\" y=\"10\" width=\"190\" height=\"70\" rx=\"8\" fill=\"#DDF1E4\" stroke=\"#1D5FC4\" stroke-width=\"1.5\"/><text x=\"105\" y=\"36\" font-size=\"12\" font-weight=\"700\" fill=\"#5B6777\" text-anchor=\"middle\">响应前<\/text><text x=\"105\" y=\"62\" font-size=\"16\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\">1　当前指令执行完<\/text><path d=\"M202 45L228 45\" fill=\"none\" stroke=\"#1D5FC4\" stroke-width=\"2\"/><path d=\"M228 45L219.9 41.1L219.9 48.9Z\" fill=\"#1D5FC4\"/><rect x=\"230\" y=\"10\" width=\"190\" height=\"70\" rx=\"8\" fill=\"#F9DCD8\" stroke=\"#1D5FC4\" stroke-width=\"1.5\"/><text x=\"325\" y=\"36\" font-size=\"12\" font-weight=\"700\" fill=\"#5B6777\" text-anchor=\"middle\">硬件做<\/text><text x=\"325\" y=\"62\" font-size=\"16\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\">2　关中断<\/text><path d=\"M422 45L448 45\" fill=\"none\" stroke=\"#1D5FC4\" stroke-width=\"2\"/><path d=\"M448 45L439.9 41.1L439.9 48.9Z\" fill=\"#1D5FC4\"/><rect x=\"450\" y=\"10\" width=\"190\" height=\"70\" rx=\"8\" fill=\"#F9DCD8\" stroke=\"#1D5FC4\" stroke-width=\"1.5\"/><text x=\"545\" y=\"36\" font-size=\"12\" font-weight=\"700\" fill=\"#5B6777\" text-anchor=\"middle\">硬件做<\/text><text x=\"545\" y=\"62\" font-size=\"16\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\">3　保存断点（PC）<\/text><path d=\"M642 45L668 45\" fill=\"none\" stroke=\"#1D5FC4\" stroke-width=\"2\"/><path d=\"M668 45L659.9 41.1L659.9 48.9Z\" fill=\"#1D5FC4\"/><rect x=\"670\" y=\"10\" width=\"190\" height=\"70\" rx=\"8\" fill=\"#F9DCD8\" stroke=\"#1D5FC4\" stroke-width=\"1.5\"/><text x=\"765\" y=\"36\" font-size=\"12\" font-weight=\"700\" fill=\"#5B6777\" text-anchor=\"middle\">硬件做<\/text><text x=\"765\" y=\"62\" font-size=\"16\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\">4　找到入口地址<\/text><rect x=\"10\" y=\"106\" width=\"190\" height=\"70\" rx=\"8\" fill=\"#FBF0C4\" stroke=\"#1D5FC4\" stroke-width=\"1.5\"/><text x=\"105\" y=\"132\" font-size=\"12\" font-weight=\"700\" fill=\"#5B6777\" text-anchor=\"middle\">软件做<\/text><text x=\"105\" y=\"158\" font-size=\"16\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\">5　保护现场<\/text><path d=\"M202 141L228 141\" fill=\"none\" stroke=\"#1D5FC4\" stroke-width=\"2\"/><path d=\"M228 141L219.9 137.1L219.9 144.9Z\" fill=\"#1D5FC4\"/><rect x=\"230\" y=\"106\" width=\"190\" height=\"70\" rx=\"8\" fill=\"#FBF0C4\" stroke=\"#1D5FC4\" stroke-width=\"1.5\"/><text x=\"325\" y=\"132\" font-size=\"12\" font-weight=\"700\" fill=\"#5B6777\" text-anchor=\"middle\">软件做<\/text><text x=\"325\" y=\"158\" font-size=\"16\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\">6　执行服务程序<\/text><path d=\"M422 141L448 141\" fill=\"none\" stroke=\"#1D5FC4\" stroke-width=\"2\"/><path d=\"M448 141L439.9 137.1L439.9 144.9Z\" fill=\"#1D5FC4\"/><rect x=\"450\" y=\"106\" width=\"190\" height=\"70\" rx=\"8\" fill=\"#FBF0C4\" stroke=\"#1D5FC4\" stroke-width=\"1.5\"/><text x=\"545\" y=\"132\" font-size=\"12\" font-weight=\"700\" fill=\"#5B6777\" text-anchor=\"middle\">软件做<\/text><text x=\"545\" y=\"158\" font-size=\"16\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\">7　恢复现场<\/text><path d=\"M642 141L668 141\" fill=\"none\" stroke=\"#1D5FC4\" stroke-width=\"2\"/><path d=\"M668 141L659.9 137.1L659.9 144.9Z\" fill=\"#1D5FC4\"/><rect x=\"670\" y=\"106\" width=\"190\" height=\"70\" rx=\"8\" fill=\"#FBF0C4\" stroke=\"#1D5FC4\" stroke-width=\"1.5\"/><text x=\"765\" y=\"132\" font-size=\"12\" font-weight=\"700\" fill=\"#5B6777\" text-anchor=\"middle\">软件做<\/text><text x=\"765\" y=\"158\" font-size=\"16\" font-weight=\"700\" fill=\"#1D2633\" text-anchor=\"middle\">8　开中断、返回<\/text><\/svg><div style=\"font-size:19px;line-height:2.1;margin-top:16px\"><p class=\"st\" data-o=\"1\">硬件做的 2～4 步合称<b>中断隐指令<\/b>（它不是一条真的指令）。<\/p><p class=\"st\" data-o=\"2\"><b>断点<\/b>＝回去的地址；<b>现场<\/b>＝寄存器里的值。<\/p><p class=\"st\" data-o=\"3\"><b class=\"rd\">中断在指令结束时响应；DMA 在存取周期结束时就可以响应。<\/b><\/p><\/div><\/div>"});
+S.push({"p": 1, "h": "<div class=\"tag\"><span class=\"num\">异常中断<\/span><span class=\"txt\">③ 中断服务程序和子程序的区别<\/span><div class=\"rule\"><\/div><\/div><div class=\"body-wrap\"><table class=\"tt \"><tr><th><\/th><th>中断服务程序<\/th><th>子程序<\/th><\/tr><tr><td>什么时候发生<\/td><td>随机（软中断除外）<\/td><td>程序里写好的（jal）<\/td><\/tr><tr><td>和主程序关系<\/td><td>相互独立<\/td><td>同一个程序的两部分<\/td><\/tr><tr><td>入口地址<\/td><td>由中断向量／固定入口给出<\/td><td>指令里给出<\/td><\/tr><tr><td>保存断点<\/td><td>硬件（中断隐指令）完成<\/td><td>调用指令本身完成<\/td><\/tr><tr><td>同时来好几个<\/td><td>需要判优<\/td><td>没有这个问题<\/td><\/tr><\/table><div class=\"box red\" style=\"padding:9px 18px;margin-top:16px;font-size:18px\">多重中断：<b>高优先级<\/b>可以打断低优先级的服务程序。参考习题 8 原题。<\/div><\/div>"});
+S.push({"p": 1, "h": "<div class=\"tag\"><span class=\"num\">异常中断<\/span><span class=\"txt\">④ MIPS 怎么处理（结合 P7）<\/span><div class=\"rule\"><\/div><\/div><div class=\"body-wrap\"><table class=\"tt \"><tr><th>CP0 寄存器<\/th><th>作用<\/th><\/tr><tr><td>SR<\/td><td>开关：IM 屏蔽位、IE 总使能、EXL 正在处理中<\/td><\/tr><tr><td>Cause<\/td><td>原因：ExcCode 记录哪种异常，IP 记录哪个中断在等<\/td><\/tr><tr><td>EPC<\/td><td>记住从哪里回来<\/td><\/tr><\/table><div class=\"st\" data-o=\"1\" style=\"font-size:19px;line-height:1.8;margin-top:18px\">进入：保存 EPC → 写 Cause → <b>EXL 置 1<\/b> → 跳到处理程序入口（P7 是 0x4180）<\/div><div class=\"st\" data-o=\"2\" style=\"font-size:19px;line-height:1.8;margin-top:4px\">返回：<b class=\"rd\">eret<\/b>，跳回 EPC 并清 EXL<\/div><div class=\"st\" data-o=\"3\" style=\"font-size:19px;line-height:1.8;margin-top:4px\">出事指令在延迟槽里：EPC 存前面那条跳转指令的地址，BD 位置 1。<\/div><div class=\"st\" data-o=\"4\" style=\"font-size:19px;line-height:1.8;margin-top:4px\">响应中断的条件：IE＝1、EXL＝0、且（IP 和 IM 按位与）不为 0。<\/div><\/div>"});
+S.push({"p": 1, "h": "<div class=\"tag\"><span class=\"num\">自测<\/span><span class=\"txt\">四句话判断对错（自编）<\/span><div class=\"rule\"><\/div><\/div><div class=\"body-wrap\"><div style=\"font-size:21px;line-height:2.6;margin-top:0px\"><p>① DMA 传送数据时要经过 CPU 的寄存器。<b class=\"rd st\" data-o=\"1\">　✘ 直接在外设和主存之间<\/b><\/p><p>② 缺页是外部中断。<b class=\"rd st\" data-o=\"2\">　✘ 是异常<\/b><\/p><p>③ 程序查询方式中 CPU 和外设串行工作。<b class=\"rd st\" data-o=\"3\">　✔<\/b><\/p><p>④ 中断方式每传一个数据单位要打断一次 CPU。<b class=\"rd st\" data-o=\"4\">　✔<\/b><\/p><\/div><\/div>"});
+S.push({"p": 2, "h": "<div class=\"tag\"><span class=\"num\">收尾<\/span><span class=\"txt\">这一讲记什么<\/span><div class=\"rule\"><\/div><\/div><div class=\"body-wrap\"><h1 class=\"tight\">五句话<\/h1><div style=\"font-size:21px;line-height:2.2;margin-top:6px\"><p>① MIPS 是<b class=\"rd\">统一编址<\/b>，用 lw / sw<\/p><p>② 鼠标键盘用中断，磁盘用 DMA<\/p><p>③ 指令自己惹的事是<b>异常<\/b>，外面找上门的是<b>中断<\/b><\/p><p>④ 硬件：关中断、存断点、找入口；软件：保护现场、处理、恢复<\/p><p>⑤ 来不来得及：比<b>两次请求的间隔<\/b>和<b>处理时间<\/b><\/p><\/div><\/div>"});
+</script>
+<script>
+/* ============ 引擎 ============ */
+const stage=document.getElementById('stage');
+let cur=0,timers=[];
+function fit(){stage.style.transform='scale('+Math.min(innerWidth/1280,innerHeight/720)*0.955+')'}
+addEventListener('resize',fit);fit();
+function railHTML(p){let r='';for(let i=0;i<P.length;i++)r+='<div class="'+(i===p?'act':(p>i?'done':''))+'"></div>';
+  return '<div class="foot"><div class="rail">'+r+'</div><div class="pg">'+(cur+1)+' / '+S.length+'</div></div>'}
+function show(i){
+  timers.forEach(t=>clearInterval(t));timers=[];
+  cur=Math.max(0,Math.min(S.length-1,i));const s=S[cur];
+  stage.innerHTML='<div class="slide on'+(s.d?' divider':'')+'">'+s.h+'</div>'+(s.d?'':railHTML(s.p));
+  init();
+}
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();show(cur+1)}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(cur-1)}
+  else if(e.key==='Home')show(0);else if(e.key==='End')show(S.length-1);
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+});
+const CL={ink:'#152438',ink2:'#41556F',ink3:'#7488A1',blue:'#1D5FC4',red:'#C4342A',line:'#BFCAD9',
+  bs:'#D6E3F8',rs:'#F7DDDA',mark:'#FFE486',grn:'#1F7A5C',amb:'#B5761A'};
+function G(id){const c=document.getElementById(id);if(!c)return null;
+  const w=c.width,h=c.height,d=2;c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';
+  const g=c.getContext('2d');g.scale(d,d);g.W=w;g.H=h;g.canvas_=c;g.clearRect(0,0,w,h);
+  g.textBaseline='middle';g.lineJoin='round';g.lineCap='round';return g}
+function box(g,x,y,w,h,fill,stroke,lw){g.beginPath();g.rect(x,y,w,h);
+  if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||1.5;g.stroke()}}
+function txt(g,t,x,y,sz,col,al,bold){g.font=(bold?'600 ':'')+sz+'px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+  g.fillStyle=col;g.textAlign=al||'center';g.fillText(t,x,y)}
+function arrow(g,x1,y1,x2,y2,col,lw,dash){g.save();if(dash)g.setLineDash(dash);
+  g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.strokeStyle=col;g.lineWidth=lw||2;g.stroke();g.restore();
+  const a=Math.atan2(y2-y1,x2-x1),s=7;g.beginPath();g.moveTo(x2,y2);
+  g.lineTo(x2-s*Math.cos(a-.4),y2-s*Math.sin(a-.4));g.lineTo(x2-s*Math.cos(a+.4),y2-s*Math.sin(a+.4));
+  g.closePath();g.fillStyle=col;g.fill()}
+function axes(g,L,R,T,B){g.beginPath();g.moveTo(L,T);g.lineTo(L,B);g.lineTo(R,B);
+  g.strokeStyle=CL.ink3;g.lineWidth=1.5;g.stroke()}
+
+
+/* ============ 各页交互 ============
+   每页的 canvas 与交互逻辑都写在 init() 里，用 has('id') 判断当前页是否包含该元素。
+   追加新页的交互时，用下面的包装方式，不要改动本函数：
+     const oldInit=init; init=function(){ oldInit(); ...新逻辑... };
+   ============================================================ */
+function init(){
+  const has=id=>document.getElementById(id);
+  /* 示例：
+  if(has('cv-demo')){const g=G('cv-demo');
+    box(g,20,20,120,60,'#fff',CL.blue,2);
+    txt(g,'示例',80,50,14,CL.ink,'center',1);
+  }
+  */
+}
+show(0);
+</script>
+<script>/* 激光笔：全屏（F）时自动开启，L 键随时开关。鼠标变成红色光点，点击、拖动滑块照常可用。 */
+(function(){
+  var st=document.createElement('style');
+  st.textContent='html.laser,html.laser *{cursor:none!important}'+
+    '.lz{position:fixed;left:0;top:0;border-radius:50%;pointer-events:none;z-index:2147483647;display:none;will-change:transform}'+
+    'html.laser .lz.on{display:block}';
+  document.head.appendChild(st);
+  var N=1,dots=[],pts=[],x=-99,y=-99,inside=false,manual=null;
+  for(var i=0;i<N;i++){var d=document.createElement('div');d.className='lz';
+    var s=i===0?16:Math.max(4,13-i);d.style.width=d.style.height=s+'px';d.style.margin=(-s/2)+'px 0 0 '+(-s/2)+'px';
+    d.style.background=i===0?'radial-gradient(circle,#fff 0 18%,#ff2a2a 42%,rgba(255,30,30,.85) 70%)':'rgba(255,40,40,'+(0.55*(1-i/N)).toFixed(2)+')';
+    if(i===0)d.style.boxShadow='0 0 10px 4px rgba(255,40,40,.75),0 0 26px 10px rgba(255,40,40,.35)';
+    document.body.appendChild(d);dots.push(d);pts.push([x,y]);}
+  function active(){return manual!==null?manual:!!document.fullscreenElement}
+  function apply(){document.documentElement.classList.toggle('laser',active());}
+  addEventListener('mousemove',function(e){x=e.clientX;y=e.clientY;inside=true;});
+  document.addEventListener('mouseleave',function(){inside=false;});
+  document.addEventListener('fullscreenchange',function(){manual=null;apply();});
+  addEventListener('keydown',function(e){
+    var t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||(e.target&&e.target.isContentEditable))return;
+    if(e.key==='l'||e.key==='L'){manual=!active();apply();}
+  });
+  (function loop(){
+    pts.unshift([x,y]);pts.length=N;
+    for(var i=0;i<N;i++){var p=pts[i]||pts[0];dots[i].style.transform='translate('+p[0]+'px,'+p[1]+'px)';dots[i].classList.toggle('on',inside);}
+    requestAnimationFrame(loop);
+  })();
+  apply();
+})();
+</script>
+<script>/* 滚轮翻页：向下滚一页，向上退一页；在滑块、输入框上滚动不翻页。 */
+(function(){
+  var lock=0,acc=0,last=0;
+  addEventListener('wheel',function(e){
+    if(typeof show!=='function')return;
+    var t=e.target;
+    if(t&&t.closest&&t.closest('input,textarea,select'))return;
+    e.preventDefault();
+    var now=Date.now();
+    if(now-last>260)acc=0;
+    last=now;
+    if(now-lock<420)return;
+    acc+=e.deltaY;
+    if(Math.abs(acc)<24)return;
+    var d=acc>0?1:-1;acc=0;lock=now;
+    show(cur+d);
+  },{passive:false});
+})();
+</script>
+<script>/* 逐步揭晓：当前页还有没出现的 .st 时，→ / 空格 / 滚轮先揭晓下一步，全部出现后才翻页 */
+(function(){const _sh=show;
+  show=function(i){if(i===cur+1){const L=[...document.querySelectorAll('#stage .st:not(.shown)')].sort((a,b)=>(+a.dataset.o||0)-(+b.dataset.o||0));if(L.length){const k=+L[0].dataset.o||0;L.filter(e=>(+e.dataset.o||0)===k).forEach(e=>e.classList.add('shown'));return}}_sh(i)};
+})();
+</script>
+<script>/* 页码地址：打开「课件.html#p30」直达第 30 页；翻页时地址栏跟着变，并通知外层网页（课程网页用）。这段必须留在文件最末尾。 */
+(function(){if(typeof show!=='function')return;var first=location.hash,ready=false,_show=show;
+show=function(i){_show(i);if(!ready)return;try{var h='#p'+(cur+1);if(location.hash!==h)history.replaceState(null,'',h);
+if(window.parent!==window)window.parent.postMessage({type:'deck-page',page:cur+1,total:S.length},'*');}catch(e){}};
+function go(h){var m=(h||location.hash).match(/^#p(\d+)$/);if(m){var n=+m[1]-1;if(n!==cur)show(n);}}
+addEventListener('hashchange',function(){go();});
+function start(){if(ready)return;ready=true;if(first)go(first);else show(cur);}
+if(document.readyState==='complete')start();else addEventListener('load',start);})();
+</script>
+<style>
+#pgnav{position:fixed;right:10px;bottom:10px;z-index:99;display:flex;gap:8px;font:14px/1 system-ui,sans-serif;opacity:.75}
+#pgnav a,#pgnav button{display:flex;align-items:center;justify-content:center;min-width:40px;height:36px;padding:0 12px;border:1px solid #BFCAD9;border-radius:8px;background:#fff;color:#152438;text-decoration:none;cursor:pointer;font:inherit}
+:fullscreen #pgnav{display:none}
+@media print{#pgnav{display:none}}
+@media screen and (max-width:1279px),screen and (max-height:719px){#stage{position:absolute;left:50%;top:50%;margin:-360px 0 0 -640px}}
+</style>
+<nav id="pgnav" aria-label="翻页"><a href="/2026/12/24/co-theory-review/">合集</a><button type="button" data-k="ArrowLeft" aria-label="上一步">&#8592;</button><button type="button" data-k="ArrowRight" aria-label="下一步">&#8594;</button></nav>
+<script>(function(){var n=document.getElementById('pgnav');
+n.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;b.blur();
+dispatchEvent(new KeyboardEvent('keydown',{key:b.dataset.k,bubbles:true}));});})();</script>
+</body></html>

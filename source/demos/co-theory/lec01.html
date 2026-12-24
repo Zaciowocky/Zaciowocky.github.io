@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>计组期末串讲 · 第 1 讲 概论与组合逻辑</title>
+<style>
+:root{
+  --paper:#E7ECF3;--paper-2:#F4F7FA;--grid:#D2DBE7;--grid-bold:#C2CEDE;
+  --ink:#152438;--ink-2:#41556F;--ink-3:#7488A1;
+  --blue:#1D5FC4;--blue-soft:#D6E3F8;--red:#C4342A;--red-soft:#F7DDDA;
+  --mark:#FFE486;--green:#1F7A5C;--amber:#B5761A;--line:#BFCAD9;
+  --sans:"PingFang SC","Hiragino Sans GB","Source Han Sans SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;
+  --math:Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#AFBAC9}
+body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:720px;position:relative;transform-origin:center center;
+  background:var(--paper);box-shadow:0 18px 60px rgba(10,25,45,.35);overflow:hidden}
+#stage::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),
+    linear-gradient(var(--grid-bold) 1px,transparent 1px),linear-gradient(90deg,var(--grid-bold) 1px,transparent 1px);
+  background-size:24px 24px,24px 24px,120px 120px,120px 120px;opacity:.55}
+.slide{position:absolute;inset:0;z-index:1;padding:56px 76px 78px;display:none;flex-direction:column}
+.slide.on{display:flex}
+.tag{display:flex;align-items:baseline;gap:12px;margin-bottom:26px;flex:0 0 auto}
+.tag .num{font-family:var(--math);font-size:15px;color:var(--blue);letter-spacing:.04em}
+.tag .txt{font-size:14px;color:var(--ink-3);letter-spacing:.06em}
+.tag .rule{flex:1;height:1px;background:var(--line)}
+h1{font-size:42px;line-height:1.28;font-weight:700;letter-spacing:-.01em;margin-bottom:8px}
+h1.tight{font-size:34px}
+h2{font-size:27px;line-height:1.4;font-weight:600;color:var(--ink-2);margin-bottom:22px}
+.sub{font-size:19px;line-height:1.65;color:var(--ink-2);max-width:56em}
+p.body{font-size:20px;line-height:1.75;color:var(--ink-2);max-width:44em;margin-bottom:16px}
+.small{font-size:16px;line-height:1.6;color:var(--ink-3)}
+b{font-weight:700;color:var(--ink)}
+/* 深色背景上的加粗字：改成白色，否则与底色同色看不见 */
+.divider b,.box.dark b,.dark b{color:#fff}
+.mk{background:linear-gradient(transparent 58%,var(--mark) 58%,var(--mark) 94%,transparent 94%);padding:0 2px;font-weight:600;color:var(--ink)}
+.rd{color:var(--red);font-weight:600}.bl{color:var(--blue);font-weight:600}.gr{color:var(--green);font-weight:600}
+.body-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.center{align-items:center;text-align:center}
+.foot{position:absolute;left:76px;right:76px;bottom:26px;display:flex;align-items:center;gap:16px;z-index:2}
+.rail{flex:1;display:flex;gap:5px}
+.rail div{height:3px;flex:1;background:var(--line);border-radius:2px;transition:background .25s}
+.rail div.act{background:var(--blue)}.rail div.done{background:var(--ink-3)}
+.pg{font-family:var(--math);font-size:13px;color:var(--ink-3);min-width:56px;text-align:right}
+.divider{background:var(--ink);padding:0}
+.divider::after{content:"";position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+  background-size:24px 24px}
+.divider .inner{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 90px}
+.divider .pn{font-family:var(--math);font-size:76px;color:var(--blue);line-height:1;margin-bottom:18px;opacity:.9}
+.divider h1{color:#fff;font-size:46px;margin-bottom:16px}
+.divider .sub{color:#9FB2C9;font-size:20px;max-width:40em}
+.divider .qq{margin-top:30px;padding-left:20px;border-left:3px solid var(--red);color:#E8B4AE;font-size:17px;line-height:1.6;max-width:40em}
+.box{background:var(--paper-2);border:1px solid var(--line);padding:20px 24px}
+.box.blue{border-color:#A9C4EC;background:#EAF1FC}
+.box.red{border-color:#E4B2AC;background:#FCEFED}
+.box.amber{border-color:#DEC08A;background:#FDF4E3}
+.box.green{border-color:#9CC7B4;background:#E6F3EC}
+.box.dark{background:var(--ink);border:none;color:#DCE5F0}
+.box h3{font-size:17px;margin-bottom:10px;font-weight:700}
+.hdg{font-size:15px;color:var(--ink-3);margin-bottom:10px;font-weight:600}
+.cols{display:flex;gap:20px;align-items:stretch}
+.cols>*{flex:1;min-width:0}
+.prob{border-left:4px solid var(--red);padding:14px 0 14px 20px;background:linear-gradient(90deg,var(--red-soft),transparent 70%)}
+.prob .l{font-size:14px;color:var(--red);font-weight:700;margin-bottom:6px}
+.prob .t{font-size:20px;line-height:1.5;color:var(--ink)}
+.fix{border-left:4px solid var(--blue);padding:14px 0 14px 20px;background:linear-gradient(90deg,var(--blue-soft),transparent 70%)}
+.fix .l{font-size:14px;color:var(--blue);font-weight:700;margin-bottom:6px}
+.fix .t{font-size:20px;line-height:1.5;color:var(--ink)}
+.case{border:1px solid var(--line);background:#fff;padding:0;overflow:hidden}
+.case .hd{background:var(--ink);color:#fff;padding:8px 16px;font-size:14px;font-weight:600;display:flex;justify-content:space-between}
+.case .hd span{color:#9FB2C9;font-weight:400}
+.case .bd{padding:14px 18px;font-size:15px;line-height:1.7;color:var(--ink-2)}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th{text-align:left;font-weight:600;color:var(--ink-3);font-size:14px;padding:8px 13px;border-bottom:2px solid var(--line)}
+td{padding:10px 13px;border-bottom:1px solid var(--line);color:var(--ink-2);vertical-align:top;line-height:1.55}
+td b{color:var(--ink)}
+table.dense td{padding:6px 11px;line-height:1.45}
+table.dense th{padding:5px 11px}
+tr:last-child td{border-bottom:none}
+.demo{background:#fff;border:1px solid var(--line);padding:16px 20px}
+.ctrl label{display:flex;justify-content:space-between;font-size:14px;color:var(--ink-2);margin-bottom:5px}
+.ctrl label span{font-family:var(--math);color:var(--blue);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--blue);height:20px;cursor:pointer}
+button{font-family:var(--sans);font-size:14px;padding:8px 16px;border:1px solid var(--blue);
+  background:var(--blue);color:#fff;cursor:pointer;font-weight:600;transition:opacity .15s}
+button:hover{opacity:.85}
+button.ghost{background:transparent;color:var(--blue)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+canvas{display:block}
+.readout{font-family:var(--math);font-size:15px;color:var(--ink-2)}
+ul.pl{list-style:none;font-size:18px;line-height:1.85;color:var(--ink-2)}
+ul.pl li{padding-left:24px;position:relative;margin-bottom:5px}
+ul.pl li::before{content:"";position:absolute;left:4px;top:13px;width:7px;height:7px;background:var(--blue)}
+ul.pl li.x::before{background:var(--red)}
+ul.pl li.g::before{background:var(--green)}
+.deb{display:flex;gap:0;align-items:stretch}
+.deb>div{flex:1;padding:14px 18px}
+.deb .a{background:#EAF1FC;border-left:4px solid var(--blue)}
+.deb .b{background:#FCEFED;border-left:4px solid var(--red)}
+.deb h3{font-size:15px;margin-bottom:8px}
+#hlp{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);font-size:12px;
+  color:#3A4A5E;background:rgba(255,255,255,.8);padding:5px 14px;border-radius:12px;z-index:99}
+.ov{text-decoration:overline;text-decoration-thickness:1.5px}
+.ov+.ov{margin-left:3px}
+.m{font-family:var(--math);font-style:italic}
+.st{visibility:hidden}.st.shown{visibility:visible}
+.pn2{font-family:var(--math);font-size:34px;color:var(--blue);line-height:1;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage"></div></div>
+<script>
+/* 幻灯片数组。每项 {p:分区下标(-1=不属于任何分区), d:1 表示分节页, h:`HTML`} */
+const S=[];
+const P=["概论","逻辑化简","组合逻辑设计","收尾"];
+</script>
+<script>
+/* ===== 封面 ===== */
+S.push({p:-1,h:`<div class="body-wrap center">
+  <div style="font-family:var(--math);font-size:15px;color:var(--blue);letter-spacing:.14em;margin-bottom:24px">COMPUTER ORGANIZATION · FINAL REVIEW · 01</div>
+  <h1 style="font-size:50px;line-height:1.25;margin-bottom:20px">计组理论期末 · 题型串讲<br>第 1 讲　概论与组合逻辑</h1>
+  <div style="width:90px;height:4px;background:var(--red);margin-bottom:24px"></div>
+  <div class="sub" style="font-size:20px;max-width:34em">两个考点：<b>逻辑化简</b>、<b>组合逻辑设计</b>。每年第二大题开头，套路固定。</div>
+</div>`});
+
+/* ===== 章首导图 ===== */
+S.push({p:-1,h:`<div class="tag"><span class="num">00</span><span class="txt">这一讲讲什么</span><div class="rule"></div></div>
+<div class="body-wrap">
+  <canvas id="cv-map" width="1120" height="440" style="align-self:center"></canvas>
+</div>`});
+
+/* ===== 考情 ===== */
+S.push({p:-1,h:`<div class="tag"><span class="num">00</span><span class="txt">考情</span><div class="rule"></div></div>
+<div class="body-wrap">
+  <h1 class="tight">三套真题，同一个位置，同一种问法</h1>
+  <table style="margin-top:12px;font-size:17px">
+    <tr><th style="width:16%"></th><th>2015–2016</th><th>2020–2021</th><th>2025–2026</th></tr>
+    <tr><td><b>补码</b></td><td>—</td><td>选择 1</td><td>选择 1</td></tr>
+    <tr><td><b>CPU 时间</b></td><td>—</td><td>—</td><td>二.3（5 分）</td></tr>
+    <tr><td><b>逻辑化简</b></td><td>第 11 题</td><td>二.1（5 分）</td><td>二.1（5 分）</td></tr>
+    <tr><td><b>组合逻辑设计</b></td><td>第 15 题 四人表决</td><td>二.2 74LS151 三人表决（5 分）</td><td>二.2 4 选 1 ＋ 非门（5 分）</td></tr>
+  </table>
+</div>`});
+
+/* ===== 概论 ===== */
+S.push({p:0,d:1,h:`<div class="inner">
+  <div class="pn">01</div>
+  <h1>概论：补码与 CPU 时间</h1>
+  <div class="sub">两个公式，一个出选择题，一个出计算题。</div>
+</div>`});
+
+S.push({p:0,h:`<div class="tag"><span class="num">概论</span><span class="txt">补码</span><div class="rule"></div></div>
+<div class="body-wrap">
+  <h1 class="tight"><span class="mk">补码 ＝ 反码 ＋ 1</span>，0 的表示唯一</h1>
+  <table style="margin-top:10px;font-size:18px">
+    <tr><th style="width:14%">编码</th><th style="width:32%">n 位能表示的范围</th><th>0 的表示</th></tr>
+    <tr><td><b>原码</b></td><td>[−(2<sup>n−1</sup>−1)，2<sup>n−1</sup>−1]</td><td>两个，−0 ＝ 100…0</td></tr>
+    <tr><td><b>反码</b></td><td>[−(2<sup>n−1</sup>−1)，2<sup>n−1</sup>−1]</td><td>两个，−0 ＝ <b class="rd">111…1</b></td></tr>
+    <tr><td><b>补码</b></td><td><b class="bl">[−2<sup>n−1</sup>，2<sup>n−1</sup>−1]</b></td><td>唯一</td></tr>
+  </table>
+  <p class="small" style="margin-top:18px;font-size:16px">补码多出来的那个数就是 100…0 ＝ −2<sup>n−1</sup>，所以 32 位补码最小值是 −2<sup>31</sup>。</p>
+</div>`});
+
+S.push({p:0,h:`<div class="tag"><span class="num">概论</span><span class="txt">例 1-1 · 2020–2021 选择题第 1 题</span><div class="rule"></div></div>
+<div class="body-wrap">
+  <div class="prob"><div class="l">【例 1-1】对于 32 位二进制补码与反码的阐述，以下判断正确的是（　　）</div>
+    <div class="t" style="font-size:17px;line-height:1.8">A．在进行定点二进制运算时，减法运算通过补码运算的二进制减法器实现<br>
+    B．用反码表示最小的负数为 111…111<sub>2</sub>，最大的正数为 011…111<sub>2</sub><br>
+    C．用反码表示正零为 000…000<sub>2</sub>，负零为 100…000<sub>2</sub><br>
+    D．现代计算机中采用补码的方法占据了统治地位</div></div>
+  <div class="fix st" style="margin-top:20px"><div class="l">答案 D</div>
+    <div class="t" style="font-size:17px;line-height:1.8">A：补码把减法变成加法，用的是加法器<br>B、C：反码的 111…1 是 −0；100…0 是原码的 −0</div></div>
+</div>`});
+
+S.push({p:0,h:`<div class="tag"><span class="num">概论</span><span class="txt">CPU 时间</span><div class="rule"></div></div>
+<div class="body-wrap">
+  <h1 class="tight"><span class="mk">CPU 时间 ＝ I × CPI × T ＝ I × CPI / f</span></h1>
+  <table style="margin-top:14px;font-size:18px;width:auto">
+    <tr><td style="width:90px"><b>I</b></td><td>指令条数</td></tr>
+    <tr><td><b>CPI</b></td><td>平均每条指令所需的时钟周期数 ＝ Σ 占比 × 该类 CPI</td></tr>
+    <tr><td><b>T、f</b></td><td>时钟周期、主频，T ＝ 1 / f</td></tr>
+  </table>
+  <div class="box red" style="margin-top:20px;padding:12px 20px"><p class="small" style="font-size:16px;color:var(--ink-2)">比较两种方案谁快，<b>只看 CPU 时间</b>。MIPS ＝ f / (CPI × 10<sup>6</sup>) 高的不一定快。</p></div>
+</div>`});
+
+S.push({p:0,h:`<div class="tag"><span class="num">概论</span><span class="txt">例 1-2 · 2025–2026 第二大题第 3 问</span><div class="rule"></div></div>
+<div class="body-wrap">
+  <div class="prob"><div class="l">【例 1-2】主频 500 MHz，A 类指令 CPI＝1、占 40%；B、C、D 类 CPI＝2，共占 60%</div>
+    <div class="t" style="font-size:17px">编译器优化后 A 类指令数量减半，其他不变。求优化前后的 CPI、MIPS，性能是否提升？</div></div>
+  <div class="st" style="margin-top:18px">
+    <table style="font-size:17px">
+      <tr><th></th><th>每 100 条原指令</th><th>总周期</th><th>CPI</th><th>MIPS</th></tr>
+      <tr><td><b>优化前</b></td><td>100 条</td><td>40×1 ＋ 60×2 ＝ 160</td><td>1.6</td><td>500 / 1.6 ＝ 312.5</td></tr>
+      <tr><td><b>优化后</b></td><td>80 条</td><td>20×1 ＋ 60×2 ＝ 140</td><td>1.75</td><td>500 / 1.75 ≈ 285.7</td></tr>
+    </table>
+    <div class="fix" style="margin-top:14px"><div class="l">结论</div>
+      <div class="t" style="font-size:17px">MIPS 下降了，但总周期 160 → 140，CPU 时间变短。性能<b>有提升</b>，加速比 ＝ 160 / 140 ≈ <b>1.14</b></div></div>
+  </div>
+</div>`});
+
+/* ===== 考点 1 逻辑化简 ===== */
+S.push({p:1,d:1,h:`<div class="inner">
+  <div class="pn">考点 1</div>
+  <h1>逻辑化简：化为最简与或式</h1>
+  <div class="sub">两套工具：<b>公式法</b>和<b>卡诺图</b>。</div>
+</div>`});
+
+S.push({p:1,h:`<div class="tag"><span class="num">考点 1</span><span class="txt">公式法</span><div class="rule"></div></div>
+<div class="body-wrap">
+  <h1 class="tight"><span class="mk">最简与或式</span>：① 乘积项个数最少　② 在满足 ① 的前提下，每项变量最少</h1>
+  <p class="small" style="margin:2px 0 14px">对应到电路上，就是用的门最少、每个门的输入也最少。</p>
+  <table style="font-size:18px;width:60%">
+    <tr><td style="width:18%"><b>吸收律</b></td><td class="m">A ＋ AB ＝ A　　　A(A ＋ B) ＝ A</td></tr>
+    <tr><td><b>德摩根律</b></td><td class="m"><span class="ov">A ＋ B</span> ＝ <span class="ov">A</span>·<span class="ov">B</span>　　　<span class="ov">AB</span> ＝ <span class="ov">A</span> ＋ <span class="ov">B</span></td></tr>
+    <tr><td><b>包含律</b></td><td class="m">AB ＋ <span class="ov">A</span>C ＋ BC ＝ AB ＋ <span class="ov">A</span>C</td></tr>
+    <tr><td><b>反演规则</b></td><td>求反：与 ↔ 或，0 ↔ 1，<b>原变量 ↔ 反变量</b></td></tr>
+    <tr><td><b>对偶规则</b></td><td><span id="dual-cell">与 ↔ 或，0 ↔ 1，<b>变量不变</b></span></td></tr>
+  </table>
+  <svg id="dual-arrow" class="st" data-o="1" style="position:absolute;left:0;top:0;width:1280px;height:720px;pointer-events:none;overflow:visible"></svg>
+  <div id="dual-box" class="box blue st" data-o="1" style="position:absolute;right:76px;bottom:92px;width:470px;padding:14px 20px">
+    <h3>对偶规则的用处：求最简<span class="rd">或与式</span></h3>
+    <p class="small" style="font-size:15.5px;line-height:1.8;color:var(--ink-2)">① 先对 F 取对偶，得到 F<sup>D</sup><br>② 把 F<sup>D</sup> 当成与或式，按前面的方法化到最简<br>③ 再取一次对偶，变回来，就是 F 的最简或与式</p></div>
+</div>`});
+
+S.push({p:1,h:`<div class="tag"><span class="num">考点 1</span><span class="txt">例 2-1 · 2015–2016 第 11 题</span><div class="rule"></div></div>
+<div class="body-wrap">
+  <div class="cols" style="align-items:flex-start">
+    <div style="flex:1.6">
+      <div class="prob"><div class="l">【例 2-1】化为最简与或式</div>
+        <div class="t m" style="font-size:26px">F ＝ <span class="ov">AB ＋ BC</span> ＋ A<span class="ov">C</span></div></div>
+      <div style="margin-top:22px;font-size:22px;line-height:2.1;padding-left:20px" class="m">
+        <div class="st">F ＝ <span class="ov">B(A ＋ C)</span> ＋ A<span class="ov">C</span> ＝ <span class="ov">B</span> ＋ <span class="ov">A</span>·<span class="ov">C</span> ＋ A<span class="ov">C</span><span class="small" style="font-style:normal;margin-left:18px">德摩根</span></div>
+        <div class="st">　＝ <span class="ov">B</span> ＋ <span class="ov">C</span>(<span class="ov">A</span> ＋ A) ＝ <b><span class="ov">B</span> ＋ <span class="ov">C</span></b><span class="small" style="font-style:normal;margin-left:18px">合并</span></div>
+      </div>
+    </div>
+    <div class="box red" style="flex:1"><h3>套路</h3><p class="small" style="font-size:16px;line-height:1.9">先用德摩根拆掉<b>大的取反号</b>，再找只差一个变量取反的两项合并。</p></div>
+  </div>
+  <div class="prob st" style="margin-top:26px"><div class="l">公式法的问题</div>
+    <div class="t" style="font-size:18px">每一步合并都靠<b>眼睛去看</b>：哪两项能配对、该补哪一项，一点也不直观，配不出来就卡住了。<br>
+    有没有不靠灵感、照着流程走就一定能化到最简的方法？ → <span class="mk">卡诺图</span></div></div>
+</div>`});
+
+S.push({p:1,h:`<div class="tag"><span class="num">考点 1</span><span class="txt">卡诺图化简</span><div class="rule"></div></div>
+<div class="body-wrap">
+  <h1 class="tight">卡诺图化简：<span class="mk">四步走</span>，不靠灵感靠流程</h1>
+  <div class="cols" style="margin-top:18px;gap:16px">
+    <div class="box"><div class="pn2">1</div><h3>写成 01 形式</h3><p class="small" style="font-size:15px">原式每一项，写出它要求每个变量取 0 还是 1</p></div>
+    <div class="box"><div class="pn2">2</div><h3>画卡诺图</h3><p class="small" style="font-size:15px">行列顺序 <b class="rd">00 01 11 10</b></p></div>
+    <div class="box"><div class="pn2">3</div><h3>按原式填表</h3><p class="small" style="font-size:15px">每一项占哪几格，就往哪几格填 1</p></div>
+    <div class="box"><div class="pn2">4</div><h3>作圈</h3><p class="small" style="font-size:15px">圈少而大、每圈有新项、2<sup>n</sup> 格、边角相邻</p></div>
+  </div>
+  <p class="small" style="margin-top:20px;font-size:16px">第 2 步和第 4 步最容易出错，下面单独展开。</p>
+</div>`});
+
+S.push({p:1,h:`<div class="tag"><span class="num">考点 1</span><span class="txt">第 2 步 · 行列顺序</span><div class="rule"></div></div>
+<div class="body-wrap">
+  <h1 class="tight">为什么是 <span class="mk">00 01 11 10</span>，不是 00 01 10 11？</h1>
+  <canvas id="cv-gray" width="1100" height="300" style="align-self:center;margin-top:6px"></canvas>
+  <div class="fix" style="margin-top:8px"><div class="l">原因</div>
+    <div class="t" style="font-size:17px">卡诺图要求<b>相邻两格只差一位</b>。只差一位的两项才能合并、消掉一个变量（AB ＋ A<span class="ov">B</span> ＝ A）。<br>
+    而且首尾 10 → 00 也只差一位，所以<b>最左列和最右列、最上行和最下行也算相邻</b>。</div></div>
+</div>`});
+
+S.push({p:1,h:`<div class="tag"><span class="num">考点 1</span><span class="txt">第 2 步 · 二、三、四变量卡诺图</span><div class="rule"></div></div>
+<div class="body-wrap">
+  <h1 class="tight">二、三、四变量卡诺图长这样</h1>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px">
+    <div style="text-align:center"><canvas id="cv-km2" width="230" height="230"></canvas><div class="small" style="margin-top:6px"><b>二变量 A、B</b>：2 × 2</div></div>
+    <div style="text-align:center"><canvas id="cv-km3" width="370" height="230"></canvas><div class="small" style="margin-top:6px"><b>三变量 A、BC</b>：2 × 4</div></div>
+    <div style="text-align:center"><canvas id="cv-km4" width="370" height="370"></canvas><div class="small" style="margin-top:6px"><b>四变量 AB、CD</b>：4 × 4</div></div>
+  </div>
+  <p class="small" style="margin-top:14px;font-size:16px">格子里的编号 ＝ 行变量和列变量拼起来的二进制数。例：AB＝11、CD＝01 → 1101 ＝ <b>m<sub>13</sub></b>。注意三、四变量里 11 和 10 是倒过来排的。</p>
+</div>`});
+
+S.push({p:1,h:`<div class="tag"><span class="num">考点 1</span><span class="txt">第 4 步 · 作圈要求</span><div class="rule"></div></div>
+<div class="body-wrap">
+  <div class="cols" style="align-items:center">
+    <div style="flex:1.05">
+      <h1 class="tight" style="margin-bottom:14px">作圈要求</h1>
+      <ol style="font-size:18px;line-height:1.85;color:var(--ink-2);padding-left:26px">
+        <li>圈的<b>数量少、范围大</b>：圈越大，消掉的变量越多</li>
+        <li>圈可以重复包围，但<b class="rd">每个圈内必须有新的最小项</b></li>
+        <li>每个圈里的小方格数必须是 <b>2<sup>n</sup></b>：1、2、4、8</li>
+        <li>注意边角：上下、左右可以绕到外面画圈（下一页）</li>
+      </ol>
+    </div>
+    <div style="flex:1;text-align:center">
+      <div class="small" style="margin-bottom:6px"><b>F ＝ Σm(1, 3, 6, 7)</b></div>
+      <canvas id="cv-redund" width="440" height="250"></canvas>
+      <p class="small" style="margin-top:6px;font-size:15px">中间的 <span class="rd">BC</span> 圈两格都已被圈过，<b>没有新项，多余</b><br>F ＝ <span class="ov">A</span>C ＋ AB　（这就是包含律）</p>
+    </div>
+  </div>
+</div>`});
+
+S.push({p:1,h:`<div class="tag"><span class="num">考点 1</span><span class="txt">第 4 步 · 注意边角</span><div class="rule"></div></div>
+<div class="body-wrap">
+  <h1 class="tight">边角也相邻：<span class="mk">左右、上下、四个角</span>都能圈到一起</h1>
+  <div style="display:flex;justify-content:space-between;margin-top:14px">
+    <div style="text-align:center"><canvas id="cv-edge1" width="350" height="330"></canvas><div class="small" style="margin-top:4px">左右两列相邻 → <b>B<span class="ov">D</span></b></div></div>
+    <div style="text-align:center"><canvas id="cv-edge2" width="350" height="330"></canvas><div class="small" style="margin-top:4px">上下两行相邻 → <b><span class="ov">B</span>D</b></div></div>
+    <div style="text-align:center"><canvas id="cv-edge3" width="350" height="330"></canvas><div class="small" style="margin-top:4px">四个角相邻 → <b><span class="ov">B</span><span class="ov">D</span></b></div></div>
+  </div>
+  <p class="small" style="margin-top:12px;font-size:16px">把卡诺图想成卷起来的圆筒：最左列和最右列粘在一起，最上行和最下行也粘在一起。</p>
+</div>`});
+
+S.push({p:1,h:`<div class="tag"><span class="num">考点 1</span><span class="txt">例 2-2 · 卡诺图四步走一遍</span><div class="rule"></div></div>
+<div class="body-wrap">
+  <div class="cols" style="align-items:center">
+    <div style="flex:1.05">
+      <div class="prob"><div class="l">【例 2-2】用卡诺图化简</div>
+        <div class="t m" style="font-size:24px">Y ＝ <span style="color:var(--green)">A<span class="ov">B</span></span> ＋ <span style="color:var(--red)">C</span> ＋ <span style="color:var(--amber)"><span class="ov">A</span><span class="ov">B</span>D</span> ＋ <span style="color:var(--blue)">BD</span></div></div>
+      <div style="margin-top:14px;font-size:17px;line-height:1.9;color:var(--ink-2)">
+        <div class="st" data-o="1">① 01 形式（ABCD）：
+          <b style="color:var(--green)">10––</b>　<b style="color:var(--red)">––1–</b>　<b style="color:var(--amber)">00–1</b>　<b style="color:var(--blue)">–1–1</b></div>
+        <div class="st" data-o="2">② ③ 画图、按原式填表：每一项占的格子涂上它的颜色，涂到的格子填 1
+          <div class="small" style="font-size:14.5px;line-height:1.7"><span style="color:var(--green)">10––</span> → AB＝10 整行；<span style="color:var(--red)">––1–</span> → C＝1 的两列（11、10）<br>
+          <span style="color:var(--amber)">00–1</span> → AB＝00 行里 D＝1 的两格；<span style="color:var(--blue)">–1–1</span> → B＝1、D＝1 的四格</div></div>
+        <div class="st" data-o="3">④ 作圈：<b>D</b> 两列 8 格，<b>C</b> 两列 8 格，<b>A<span class="ov">B</span></b> 一行 4 格；11 那列被圈两次，但每个圈都带了新项</div>
+      </div>
+      <div class="fix st" data-o="4" style="margin-top:10px"><div class="l">答案</div><div class="t m" style="font-size:24px">Y ＝ C ＋ D ＋ A<span class="ov">B</span></div></div>
+    </div>
+    <div style="flex:1;position:relative;height:410px">
+      <canvas id="cv-kmap" width="460" height="410" style="position:absolute;left:0;top:0"></canvas>
+      <canvas id="cv-kmap1" class="st" data-o="2" width="460" height="410" style="position:absolute;left:0;top:0"></canvas>
+      <canvas id="cv-kmap2" class="st" data-o="3" width="460" height="410" style="position:absolute;left:0;top:0"></canvas>
+    </div>
+  </div>
+</div>`});
+/* ===== 考点 2 组合逻辑设计 ===== */
+S.push({p:2,d:1,h:`<div class="inner">
+  <div class="pn">考点 2</div>
+  <h1>组合逻辑设计：多路选择器</h1>
+  <div class="sub">8 选 1 数据选择器 74151，<b>一个芯片两种用法</b>。</div>
+</div>`});
+
+S.push({p:2,h:`<div class="tag"><span class="num">考点 2</span><span class="txt">74151 功能一 · 数据选择器</span><div class="rule"></div></div>
+<div class="body-wrap">
+  <div class="cols" style="align-items:center">
+    <div style="flex:1.5">
+      <h1 class="tight">功能一：<span class="mk">8 选 1 数据选择器</span></h1>
+      <p class="body" style="margin-top:8px">D<sub>7</sub>～D<sub>0</sub> 是<b>数据输入端</b>，A<sub>2</sub>A<sub>1</sub>A<sub>0</sub> 是<b>选择控制端</b>。<br>A<sub>2</sub>A<sub>1</sub>A<sub>0</sub> 等于几，就把 D<sub>几</sub> 送到输出 Y。</p>
+      <div class="box dark" style="margin-top:6px;padding:14px 22px"><div class="m" style="font-size:19px;line-height:1.9">
+        Y ＝ <span class="ov">A<sub>2</sub></span><span class="ov">A<sub>1</sub></span><span class="ov">A<sub>0</sub></span>D<sub>0</sub> ＋ <span class="ov">A<sub>2</sub></span><span class="ov">A<sub>1</sub></span>A<sub>0</sub>D<sub>1</sub> ＋ <span class="ov">A<sub>2</sub></span>A<sub>1</sub><span class="ov">A<sub>0</sub></span>D<sub>2</sub> ＋ <span class="ov">A<sub>2</sub></span>A<sub>1</sub>A<sub>0</sub>D<sub>3</sub><br>
+        　＋ A<sub>2</sub><span class="ov">A<sub>1</sub></span><span class="ov">A<sub>0</sub></span>D<sub>4</sub> ＋ A<sub>2</sub><span class="ov">A<sub>1</sub></span>A<sub>0</sub>D<sub>5</sub> ＋ A<sub>2</sub>A<sub>1</sub><span class="ov">A<sub>0</sub></span>D<sub>6</sub> ＋ A<sub>2</sub>A<sub>1</sub>A<sub>0</sub>D<sub>7</sub></div></div>
+    </div>
+    <div style="flex:0.55">
+      <table class="dense" style="font-size:16px;width:auto;margin:0 auto">
+        <tr><th>A<sub>2</sub> A<sub>1</sub> A<sub>0</sub></th><th>Y</th></tr>
+        <tr><td>0 0 0</td><td><b>D<sub>0</sub></b></td></tr><tr><td>0 0 1</td><td><b>D<sub>1</sub></b></td></tr>
+        <tr><td>0 1 0</td><td><b>D<sub>2</sub></b></td></tr><tr><td>0 1 1</td><td><b>D<sub>3</sub></b></td></tr>
+        <tr><td>1 0 0</td><td><b>D<sub>4</sub></b></td></tr><tr><td>1 0 1</td><td><b>D<sub>5</sub></b></td></tr>
+        <tr><td>1 1 0</td><td><b>D<sub>6</sub></b></td></tr><tr><td>1 1 1</td><td><b>D<sub>7</sub></b></td></tr>
+      </table>
+      <p class="small" style="text-align:center;margin-top:6px">功能表（<span class="ov">EN</span> ＝ 0）</p>
+    </div>
+  </div>
+</div>`});
+
+S.push({p:2,h:`<div class="tag"><span class="num">考点 2</span><span class="txt">74151 功能二 · 多功能运算电路</span><div class="rule"></div></div>
+<div class="body-wrap">
+  <h1 class="tight">功能二：<span class="mk">多功能运算电路</span>，D<sub>7</sub>～D<sub>0</sub> 改当控制端</h1>
+  <p class="body" style="margin:4px 0 10px">把上一页的式子换个写法，每一项就是「一个最小项 × 一个 D」：</p>
+  <div class="box dark" style="padding:12px 22px"><div class="m" style="font-size:22px">Y ＝ D<sub>0</sub>m<sub>0</sub> ＋ D<sub>1</sub>m<sub>1</sub> ＋ D<sub>2</sub>m<sub>2</sub> ＋ D<sub>3</sub>m<sub>3</sub> ＋ D<sub>4</sub>m<sub>4</sub> ＋ D<sub>5</sub>m<sub>5</sub> ＋ D<sub>6</sub>m<sub>6</sub> ＋ D<sub>7</sub>m<sub>7</sub></div></div>
+  <div class="cols" style="margin-top:16px;align-items:center">
+    <table class="st" style="font-size:17px;flex:1.1">
+      <tr><th>D<sub>7</sub>～D<sub>0</sub></th><th>Y</th></tr>
+      <tr><td>0000 0000</td><td>0</td></tr>
+      <tr><td>1111 1111</td><td>1</td></tr>
+      <tr><td>0000 0001</td><td>m<sub>0</sub></td></tr>
+      <tr><td>1010 0101</td><td>m<sub>7</sub> ＋ m<sub>5</sub> ＋ m<sub>2</sub> ＋ m<sub>0</sub></td></tr>
+    </table>
+    <div class="fix st" style="flex:1"><div class="l">为什么能实现任意组合逻辑</div>
+      <div class="t" style="font-size:17px">D<sub>i</sub> ＝ 1，m<sub>i</sub> 就被选进 Y；D<sub>i</sub> ＝ 0，m<sub>i</sub> 就被丢掉。<br>
+      8 个 D 各取 0 或 1，共 2<sup>8</sup> ＝ 256 种，正好覆盖<b>所有三变量函数</b>（每个函数都是若干最小项之和）。</div></div>
+  </div>
+</div>`});
+
+S.push({p:2,h:`<div class="tag"><span class="num">考点 2</span><span class="txt">例 3-1 · 2020–2021 第二大题第 2 问</span><div class="rule"></div></div>
+<div class="body-wrap">
+  <div class="cols" style="align-items:center">
+    <div style="flex:1.05">
+      <div class="prob"><div class="l">【例 3-1】用 74LS151 实现三人多数表决器</div>
+        <div class="t" style="font-size:17px">A、B、C 三人投票，高电平表示赞成。先写逻辑函数，再在芯片上连线。</div></div>
+      <div style="margin-top:16px;font-size:17px;line-height:2;color:var(--ink-2)">
+        <div class="st">① <b class="m">F ＝ AB ＋ BC ＋ AC ＝ Σm(3, 5, 6, 7)</b></div>
+        <div class="st">② A、B、C 接 A<sub>2</sub>、A<sub>1</sub>、A<sub>0</sub>；D<sub>3</sub>、D<sub>5</sub>、D<sub>6</sub>、D<sub>7</sub> 接 1，其余接 0；<span class="ov">EN</span> 接 0</div>
+      </div>
+      <p class="small" style="margin-top:14px;font-size:14.5px">注意：A<sub>2</sub> 是最高位，使能端低电平有效。</p>
+    </div>
+    <div style="flex:1;position:relative;height:400px">
+      <canvas id="cv-mux8" width="500" height="400" style="position:absolute;left:0;top:0"></canvas>
+      <canvas id="cv-mux8b" class="st" width="500" height="400" style="position:absolute;left:0;top:0"></canvas>
+    </div>
+  </div>
+</div>`});
+
+S.push({p:2,h:`<div class="tag"><span class="num">考点 2</span><span class="txt">例 3-2 · 2025–2026 第二大题第 2 问同款（肖老师复习课件原题）</span><div class="rule"></div></div>
+<div class="body-wrap">
+  <div class="cols" style="align-items:center">
+    <div style="flex:1.15">
+      <div class="prob"><div class="l">【例 3-2】用一个 4 选 1 MUX 和一个非门实现</div>
+        <div class="t m" style="font-size:24px">F ＝ <span class="ov">A</span><span class="ov">B</span><span class="ov">C</span> ＋ AB<span class="ov">C</span></div>
+        <div class="small" style="margin-top:4px">A、B 分别接 A<sub>1</sub>A<sub>0</sub>，C 接非门输入，Y 对应 F。给出 D<sub>3</sub>～D<sub>0</sub>、<span class="ov">EN</span> 的接法。</div></div>
+      <div style="margin-top:12px;font-size:16.5px;line-height:1.85;color:var(--ink-2)">
+        <div class="st" data-o="1">① <b>看选择端</b>：A<sub>1</sub>A<sub>0</sub> ＝ AB，AB ＝ i 时输出的是 D<sub>i</sub>。所以 D<sub>i</sub> 要等于「AB ＝ i 时 F 的值」</div>
+        <div class="st" data-o="2">② <b>固定 AB，代进 F</b>，剩下的只可能是 0、1、C、<span class="ov">C</span>：
+          <table class="dense" style="font-size:15.5px;width:auto;margin:4px 0 0 22px">
+            <tr><th>A B</th><th>代入 F ＝ <span class="ov">A</span><span class="ov">B</span><span class="ov">C</span> ＋ AB<span class="ov">C</span></th><th>D</th></tr>
+            <tr><td>0 0</td><td>1·<span class="ov">C</span> ＋ 0 ＝ <b><span class="ov">C</span></b></td><td>D<sub>0</sub> ＝ <span class="ov">C</span></td></tr>
+            <tr><td>0 1</td><td>0 ＋ 0 ＝ <b>0</b></td><td>D<sub>1</sub> ＝ 0</td></tr>
+            <tr><td>1 0</td><td>0 ＋ 0 ＝ <b>0</b></td><td>D<sub>2</sub> ＝ 0</td></tr>
+            <tr><td>1 1</td><td>0 ＋ 1·<span class="ov">C</span> ＝ <b><span class="ov">C</span></b></td><td>D<sub>3</sub> ＝ <span class="ov">C</span></td></tr>
+          </table></div>
+        <div class="st" data-o="3">③ <b>连线</b>：D<sub>0</sub>、D<sub>3</sub> 接非门输出 <span class="ov">C</span>；D<sub>1</sub>、D<sub>2</sub>、<span class="ov">EN</span> 接低电平（GND）</div>
+        <div class="st" data-o="4">④ <b>验算</b>：Y ＝ <span class="ov">A</span><span class="ov">B</span>·<span class="ov">C</span> ＋ AB·<span class="ov">C</span> ＝ F ✓</div>
+      </div>
+    </div>
+    <div style="flex:1;position:relative;height:380px">
+      <canvas id="cv-mux4" width="480" height="380" style="position:absolute;left:0;top:0"></canvas>
+      <canvas id="cv-mux4b" class="st" data-o="3" width="480" height="380" style="position:absolute;left:0;top:0"></canvas>
+    </div>
+  </div>
+</div>`});
+/* ===== 收尾 ===== */
+S.push({p:3,h:`<div class="tag"><span class="num">收尾</span><span class="txt">这一讲带走什么</span><div class="rule"></div></div>
+<div class="body-wrap">
+  <h1 class="tight">考前 5 分钟，看这一页就够</h1>
+  <ul class="pl" style="margin-top:8px;font-size:19px">
+    <li>补码 ＝ 反码 ＋ 1，0 唯一，范围 [−2<sup>n−1</sup>，2<sup>n−1</sup>−1]；反码的 −0 是全 1</li>
+    <li>CPU 时间 ＝ I × CPI / f，比性能只看它</li>
+    <li>公式法：吸收、德摩根、包含律；先拆大取反号</li>
+    <li>卡诺图：01 形式 → 画图（00 01 11 10）→ 填表 → 作圈（少而大、每圈有新项、2<sup>n</sup> 格）</li>
+    <li>74151 功能二：Σm(…) 出现的 D<sub>i</sub> 接 1，A<sub>2</sub> 是高位，<span class="ov">EN</span> 接 0</li>
+  </ul>
+  <div class="prob" style="margin-top:18px;padding:10px 0 10px 18px"><div class="l">下一讲</div>
+    <div class="t" style="font-size:17px">第 2 讲　时序逻辑与有限状态机</div></div>
+</div>`});
+</script>
+<script>
+
+</script>
+<script>
+/* ============ 引擎 ============ */
+const stage=document.getElementById('stage');
+let cur=0,timers=[];
+function fit(){stage.style.transform='scale('+Math.min(innerWidth/1280,innerHeight/720)*0.955+')'}
+addEventListener('resize',fit);fit();
+function railHTML(p){let r='';for(let i=0;i<P.length;i++)r+='<div class="'+(i===p?'act':(p>i?'done':''))+'"></div>';
+  return '<div class="foot"><div class="rail">'+r+'</div><div class="pg">'+(cur+1)+' / '+S.length+'</div></div>'}
+function show(i){
+  timers.forEach(t=>clearInterval(t));timers=[];
+  cur=Math.max(0,Math.min(S.length-1,i));const s=S[cur];
+  stage.innerHTML='<div class="slide on'+(s.d?' divider':'')+'">'+s.h+'</div>'+(s.d?'':railHTML(s.p));
+  init();
+}
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();show(cur+1)}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(cur-1)}
+  else if(e.key==='Home')show(0);else if(e.key==='End')show(S.length-1);
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+});
+const CL={ink:'#152438',ink2:'#41556F',ink3:'#7488A1',blue:'#1D5FC4',red:'#C4342A',line:'#BFCAD9',
+  bs:'#D6E3F8',rs:'#F7DDDA',mark:'#FFE486',grn:'#1F7A5C',amb:'#B5761A'};
+function G(id){const c=document.getElementById(id);if(!c)return null;
+  const w=c.width,h=c.height,d=2;c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';
+  const g=c.getContext('2d');g.scale(d,d);g.W=w;g.H=h;g.canvas_=c;g.clearRect(0,0,w,h);
+  g.textBaseline='middle';g.lineJoin='round';g.lineCap='round';return g}
+function box(g,x,y,w,h,fill,stroke,lw){g.beginPath();g.rect(x,y,w,h);
+  if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||1.5;g.stroke()}}
+function txt(g,t,x,y,sz,col,al,bold){g.font=(bold?'600 ':'')+sz+'px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+  g.fillStyle=col;g.textAlign=al||'center';g.fillText(t,x,y)}
+function arrow(g,x1,y1,x2,y2,col,lw,dash){g.save();if(dash)g.setLineDash(dash);
+  g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.strokeStyle=col;g.lineWidth=lw||2;g.stroke();g.restore();
+  const a=Math.atan2(y2-y1,x2-x1),s=7;g.beginPath();g.moveTo(x2,y2);
+  g.lineTo(x2-s*Math.cos(a-.4),y2-s*Math.sin(a-.4));g.lineTo(x2-s*Math.cos(a+.4),y2-s*Math.sin(a+.4));
+  g.closePath();g.fillStyle=col;g.fill()}
+function axes(g,L,R,T,B){g.beginPath();g.moveTo(L,T);g.lineTo(L,B);g.lineTo(R,B);
+  g.strokeStyle=CL.ink3;g.lineWidth=1.5;g.stroke()}
+
+
+/* ============ 各页交互 ============
+   每页的 canvas 与交互逻辑都写在 init() 里，用 has('id') 判断当前页是否包含该元素。
+   追加新页的交互时，用下面的包装方式，不要改动本函数：
+     const oldInit=init; init=function(){ oldInit(); ...新逻辑... };
+   ============================================================ */
+function init(){
+  const has=id=>document.getElementById(id);
+  /* 示例：
+  if(has('cv-demo')){const g=G('cv-demo');
+    box(g,20,20,120,60,'#fff',CL.blue,2);
+    txt(g,'示例',80,50,14,CL.ink,'center',1);
+  }
+  */
+}
+show(0);
+</script>
+<script>/* 激光笔：全屏（F）时自动开启，L 键随时开关。鼠标变成红色光点，点击、拖动滑块照常可用。 */
+(function(){
+  var st=document.createElement('style');
+  st.textContent='html.laser,html.laser *{cursor:none!important}'+
+    '.lz{position:fixed;left:0;top:0;border-radius:50%;pointer-events:none;z-index:2147483647;display:none;will-change:transform}'+
+    'html.laser .lz.on{display:block}';
+  document.head.appendChild(st);
+  var N=1,dots=[],pts=[],x=-99,y=-99,inside=false,manual=null;
+  for(var i=0;i<N;i++){var d=document.createElement('div');d.className='lz';
+    var s=i===0?16:Math.max(4,13-i);d.style.width=d.style.height=s+'px';d.style.margin=(-s/2)+'px 0 0 '+(-s/2)+'px';
+    d.style.background=i===0?'radial-gradient(circle,#fff 0 18%,#ff2a2a 42%,rgba(255,30,30,.85) 70%)':'rgba(255,40,40,'+(0.55*(1-i/N)).toFixed(2)+')';
+    if(i===0)d.style.boxShadow='0 0 10px 4px rgba(255,40,40,.75),0 0 26px 10px rgba(255,40,40,.35)';
+    document.body.appendChild(d);dots.push(d);pts.push([x,y]);}
+  function active(){return manual!==null?manual:!!document.fullscreenElement}
+  function apply(){document.documentElement.classList.toggle('laser',active());}
+  addEventListener('mousemove',function(e){x=e.clientX;y=e.clientY;inside=true;});
+  document.addEventListener('mouseleave',function(){inside=false;});
+  document.addEventListener('fullscreenchange',function(){manual=null;apply();});
+  addEventListener('keydown',function(e){
+    var t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||(e.target&&e.target.isContentEditable))return;
+    if(e.key==='l'||e.key==='L'){manual=!active();apply();}
+  });
+  (function loop(){
+    pts.unshift([x,y]);pts.length=N;
+    for(var i=0;i<N;i++){var p=pts[i]||pts[0];dots[i].style.transform='translate('+p[0]+'px,'+p[1]+'px)';dots[i].classList.toggle('on',inside);}
+    requestAnimationFrame(loop);
+  })();
+  apply();
+})();
+</script>
+<script>/* 滚轮翻页：向下滚一页，向上退一页；在滑块、输入框上滚动不翻页。 */
+(function(){
+  var lock=0,acc=0,last=0;
+  addEventListener('wheel',function(e){
+    if(typeof show!=='function')return;
+    var t=e.target;
+    if(t&&t.closest&&t.closest('input,textarea,select'))return;
+    e.preventDefault();
+    var now=Date.now();
+    if(now-last>260)acc=0;
+    last=now;
+    if(now-lock<420)return;
+    acc+=e.deltaY;
+    if(Math.abs(acc)<24)return;
+    var d=acc>0?1:-1;acc=0;lock=now;
+    show(cur+d);
+  },{passive:false});
+})();
+</script>
+<script>
+/* ===== 第 1 讲各页画图 ===== */
+const oldInitC1=init;
+init=function(){ oldInitC1();
+  const has=id=>document.getElementById(id);
+  const line=(g,x1,y1,x2,y2,col,lw,dash)=>{g.save();if(dash)g.setLineDash(dash);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.strokeStyle=col;g.lineWidth=lw||1.6;g.stroke();g.restore()};
+  const ovtxt=(g,t,x,y,sz,col,al,bold)=>{txt(g,t,x,y,sz,col,al,bold);const w=g.measureText(t).width;const L=al==='left'?x:al==='right'?x-w:x-w/2;line(g,L,y-sz*0.62,L+w,y-sz*0.62,col,1.4)};
+
+  /* 章首导图 */
+  if(has('cv-map')){const g=G('cv-map');
+    const R={x:30,y:220};
+    box(g,R.x,R.y-58,210,116,CL.ink,null);
+    txt(g,'第 1 讲',R.x+105,R.y-26,16,'#9FB2C9','center',1);
+    txt(g,'概论与',R.x+105,R.y+4,24,'#fff','center',1);
+    txt(g,'组合逻辑',R.x+105,R.y+34,24,'#fff','center',1);
+    const B=[
+      {y:60,col:CL.blue,t:'概论',tag:'选择 1 题 ＋ 计算 5 分',subs:['补码：反码 ＋ 1，0 唯一','CPU 时间 ＝ I × CPI / f']},
+      {y:200,col:CL.red,t:'考点 1　逻辑化简',tag:'大题 5 分 · 必考',subs:['公式法：吸收、德摩根、包含律','卡诺图：01 形式 → 画图 → 填表 → 作圈']},
+      {y:340,col:CL.grn,t:'考点 2　组合逻辑设计',tag:'大题 5 分 · 必考',subs:['74151 功能一：数据选择器','74151 功能二：多功能运算电路','4 选 1 ＋ 非门']}];
+    B.forEach(b=>{
+      g.beginPath();g.moveTo(R.x+212,R.y);g.bezierCurveTo(R.x+260,R.y,R.x+250,b.y+16,R.x+310,b.y+16);
+      g.strokeStyle=b.col;g.lineWidth=5;g.stroke();
+      line(g,R.x+310,b.y+16,R.x+600,b.y+16,b.col,3);
+      txt(g,b.t,R.x+318,b.y-2,22,CL.ink,'left',1);
+      txt(g,b.tag,R.x+318,b.y+36,14,b.col,'left',1);
+      const n=b.subs.length;
+      b.subs.forEach((s,i)=>{const sy=b.y+16+(i-(n-1)/2)*36;
+        g.beginPath();g.moveTo(R.x+600,b.y+16);g.bezierCurveTo(R.x+640,b.y+16,R.x+630,sy+10,R.x+670,sy+10);
+        g.strokeStyle=b.col;g.lineWidth=2;g.stroke();
+        line(g,R.x+670,sy+10,R.x+1070,sy+10,b.col,1.6);
+        txt(g,s,R.x+678,sy-4,17,CL.ink2,'left',0);
+      });
+    });
+  }
+
+  /* 卡诺图：Y = AB' + C + A'B'D + BD */
+  if(has('cv-kmap')){
+    const x0=120,y0=90,c=72,ord=['00','01','11','10'];
+    const g=G('cv-kmap');
+    txt(g,'AB',x0-46,y0-14,15,CL.ink3,'center',1);txt(g,'CD',x0-14,y0-44,15,CL.ink3,'center',1);
+    line(g,x0-70,y0-62,x0,y0,CL.ink3,1.2);
+    ord.forEach((s,i)=>{txt(g,s,x0+i*c+c/2,y0-18,16,CL.ink2,'center',1);txt(g,s,x0-22,y0+i*c+c/2,16,CL.ink2,'center',1)});
+    for(let r=0;r<4;r++)for(let k=0;k<4;k++)box(g,x0+k*c,y0+r*c,c,c,'#fff',CL.line,1.2);
+    const f=G('cv-kmap1');
+    const T=[[(A,B,C,D)=>A&&!B,'rgba(31,122,92,.22)'],[(A,B,C,D)=>C,'rgba(196,52,42,.16)'],[(A,B,C,D)=>!A&&!B&&D,'rgba(181,118,26,.28)'],[(A,B,C,D)=>B&&D,'rgba(29,95,196,.18)']];
+    for(let r=0;r<4;r++)for(let k=0;k<4;k++){
+      const A=+ord[r][0],B=+ord[r][1],C=+ord[k][0],D=+ord[k][1];
+      T.forEach(([fn,col])=>{if(fn(A,B,C,D)){f.fillStyle=col;f.fillRect(x0+k*c+1,y0+r*c+1,c-2,c-2)}});
+      const v=(A&&!B)||C||D;
+      txt(f,v?'1':'0',x0+k*c+c/2,y0+r*c+c/2+2,22,v?CL.ink:'#B8C3D2','center',v?1:0);
+    }
+    const h=G('cv-kmap2');
+    const rr=(x,y,w,hh,col)=>{h.save();h.beginPath();h.roundRect(x,y,w,hh,14);h.strokeStyle=col;h.lineWidth=3;h.stroke();h.restore()};
+    rr(x0+c+6,y0+6,2*c-12,4*c-12,CL.ink);
+    rr(x0+2*c+12,y0+12,2*c-24,4*c-24,'#7B61C9');
+    rr(x0+4,y0+3*c+4,4*c-8,c-8,CL.ink2);
+    txt(h,'D',x0+c+c*0.6,y0+4*c+22,18,CL.ink,'center',1);
+    txt(h,'C',x0+3*c+c*0.4,y0+4*c+22,18,'#7B61C9','center',1);
+    txt(h,'A',x0+4*c+16,y0+3*c+c/2+2,18,CL.ink2,'left',1);ovtxt(h,'B',x0+4*c+32,y0+3*c+c/2+2,18,CL.ink2,'left',1);
+  }
+
+  /* 74LS151 */
+  if(has('cv-mux8')){
+    const g=G('cv-mux8'),L=200,Rt=330,T=36,Bm=356;
+    box(g,L,T,Rt-L,Bm-T,'#fff',CL.ink,2);
+    txt(g,'74LS151',(L+Rt)/2,T+18,14,CL.ink,'center',1);
+    for(let i=0;i<8;i++){const y=76+i*36;line(g,L-22,y,L,y,CL.ink3,1.6);txt(g,'D'+i,L+8,y,13,CL.ink2,'left',1)}
+    ['A2','A1','A0'].forEach((s,i)=>{const x=232+i*34;line(g,x,Bm,x,Bm+26,CL.ink3,1.6);txt(g,s,x,Bm-12,12,CL.ink2,'center',1)});
+    ['A','B','C'].forEach((s,i)=>txt(g,s,232+i*34,Bm+38,16,CL.blue,'center',1));
+    line(g,Rt,200,Rt+70,200,CL.ink3,2);txt(g,'Y',Rt-10,200,13,CL.ink2,'right',1);txt(g,'F',Rt+84,200,20,CL.blue,'center',1);
+    line(g,300,T,300,T-20,CL.ink3,1.6);ovtxt(g,'EN',300,T+14,12,CL.ink2,'center',1);
+    const h=G('cv-mux8b'),one=[3,5,6,7];
+    for(let i=0;i<8;i++){const y=76+i*36,on=one.includes(i);
+      line(h,L-90,y,L-22,y,on?CL.red:'#AFBAC9',on?2.4:1.4);
+      txt(h,on?'1':'0',L-104,y,18,on?CL.red:CL.ink3,'center',1);}
+    txt(h,'0',300,T-30,16,CL.red,'center',1);
+  }
+
+  /* 4 选 1 ＋ 非门：F = A'B'C' + ABC' */
+  if(has('cv-mux4')){
+    const g=G('cv-mux4'),L=250,Rt=360,T=50,Bm=300,Y=[90,150,210,270];
+    box(g,L,T,Rt-L,Bm-T,'#fff',CL.ink,2);txt(g,'4 选 1',(L+Rt)/2+6,230,14,CL.ink,'center',1);txt(g,'MUX',(L+Rt)/2+6,248,14,CL.ink,'center',1);
+    Y.forEach((y,i)=>{line(g,L-20,y,L,y,CL.ink3,1.6);txt(g,'D'+i,L+8,y,13,CL.ink2,'left',1)});
+    [['A1','A',285],['A0','B',325]].forEach(([p,v,x])=>{line(g,x,T,x,T-26,CL.ink3,1.6);txt(g,p,x,T+12,12,CL.ink2,'center',1);txt(g,v,x,T-36,16,CL.blue,'center',1)});
+    line(g,305,Bm,305,Bm+24,CL.ink3,1.6);ovtxt(g,'EN',305,Bm-12,12,CL.ink2,'center',1);
+    line(g,Rt,180,Rt+60,180,CL.ink3,2);txt(g,'Y',Rt-10,180,13,CL.ink2,'right',1);txt(g,'F',Rt+74,180,20,CL.blue,'center',1);
+    txt(g,'C',18,60,18,CL.blue,'center',1);line(g,30,60,90,60,CL.ink3,1.8);
+    g.beginPath();g.moveTo(90,40);g.lineTo(90,80);g.lineTo(130,60);g.closePath();g.fillStyle='#fff';g.fill();g.strokeStyle=CL.ink;g.lineWidth=1.8;g.stroke();
+    g.beginPath();g.arc(136,60,6,0,Math.PI*2);g.fillStyle='#fff';g.fill();g.stroke();
+    /* GND 符号 */
+    const gx=170,gy=352;line(g,gx,gy-12,gx,gy,CL.ink3,1.6);[[14,0],[9,5],[4,10]].forEach(([w,d])=>line(g,gx-w,gy+d,gx+w,gy+d,CL.ink3,1.6));txt(g,'GND',gx+30,gy+6,11,CL.ink3,'left',1);
+    const h=G('cv-mux4b');
+    line(h,142,60,200,60,CL.red,2.4);ovtxt(h,'C',176,46,14,CL.red,'center',1);
+    h.beginPath();h.arc(200,60,4,0,Math.PI*2);h.fillStyle=CL.red;h.fill();
+    line(h,200,60,200,270,CL.red,2.4);
+    line(h,200,90,L-20,90,CL.red,2.4);line(h,200,270,L-20,270,CL.red,2.4);
+    h.beginPath();h.arc(200,90,4,0,Math.PI*2);h.fillStyle=CL.red;h.fill();
+    const B2=CL.blue;
+    line(h,170,150,L-20,150,B2,2);line(h,170,210,L-20,210,B2,2);line(h,170,150,170,340,B2,2);
+    line(h,305,Bm+24,305,330,B2,2);line(h,305,330,170,330,B2,2);
+    [150,210,330].forEach(y=>{h.beginPath();h.arc(170,y,3.5,0,Math.PI*2);h.fillStyle=B2;h.fill()});
+    txt(h,'0',L-34,140,13,B2,'center',1);txt(h,'0',L-34,200,13,B2,'center',1);
+  }
+
+  /* 格雷码顺序对比 */
+  if(has('cv-gray')){const g=G('cv-gray');
+    const row=(y,codes,ok,title,bad)=>{
+      txt(g,title,10,y,16,ok?CL.grn:CL.red,'left',1);
+      codes.forEach((cd,i)=>{const x=230+i*190;box(g,x,y-28,110,56,'#fff',ok?CL.grn:CL.ink3,2);txt(g,cd,x+55,y,26,CL.ink,'center',1);
+        if(i<codes.length-1){const isBad=bad===i;arrow(g,x+114,y,x+186,y,isBad?CL.red:CL.ink3,2);
+          txt(g,isBad?'变了两位 ✗':'只变一位',x+150,y-18,12.5,isBad?CL.red:CL.ink2,'center',1)}});
+    };
+    row(70,['00','01','11','10'],1,'卡诺图顺序 ✓');
+    g.save();g.setLineDash([5,4]);g.strokeStyle=CL.grn;g.lineWidth=2;g.beginPath();g.moveTo(855,98);g.bezierCurveTo(855,150,285,150,285,98);g.stroke();g.restore();
+    txt(g,'10 → 00 也只变一位：首尾相邻',570,152,13,CL.grn,'center',1);
+    row(230,['00','01','10','11'],0,'二进制顺序 ✗',1);
+  }
+
+  /* 二、三、四变量卡诺图（标最小项编号） */
+  const kgrid=(id,rv,cv,rc,cc,c)=>{if(!has(id))return;const g=G(id);
+    const x0=g.W-cc.length*c-8,y0=g.H-rc.length*c-8;
+    line(g,x0-46,y0-46,x0,y0,CL.ink3,1.2);txt(g,rv,x0-34,y0-12,14,CL.ink3,'center',1);txt(g,cv,x0-10,y0-38,14,CL.ink3,'center',1);
+    cc.forEach((s,i)=>txt(g,s,x0+i*c+c/2,y0-16,15,CL.ink2,'center',1));
+    rc.forEach((s,i)=>txt(g,s,x0-16,y0+i*c+c/2,15,CL.ink2,'center',1));
+    rc.forEach((r,i)=>cc.forEach((k,j)=>{box(g,x0+j*c,y0+i*c,c,c,'#fff',CL.line,1.2);
+      txt(g,'m'+parseInt(r+k,2),x0+j*c+c/2,y0+i*c+c/2,15,CL.blue,'center',1)}));
+  };
+  kgrid('cv-km2','A','B',['0','1'],['0','1'],80);
+  kgrid('cv-km3','A','BC',['0','1'],['00','01','11','10'],76);
+  kgrid('cv-km4','AB','CD',['00','01','11','10'],['00','01','11','10'],76);
+
+  /* 冗余圈示例：F = Σm(1,3,6,7) */
+  if(has('cv-redund')){const g=G('cv-redund');const ord=['00','01','11','10'],c=80,x0=88,y0=60,ones=[1,3,6,7];
+    line(g,x0-46,y0-46,x0,y0,CL.ink3,1.2);txt(g,'A',x0-34,y0-12,14,CL.ink3,'center',1);txt(g,'BC',x0-10,y0-38,14,CL.ink3,'center',1);
+    ord.forEach((s,i)=>txt(g,s,x0+i*c+c/2,y0-16,15,CL.ink2,'center',1));['0','1'].forEach((s,i)=>txt(g,s,x0-16,y0+i*c+c/2,15,CL.ink2,'center',1));
+    for(let r=0;r<2;r++)for(let k=0;k<4;k++){const m=parseInt(r+ord[k],2);box(g,x0+k*c,y0+r*c,c,c,'#fff',CL.line,1.2);
+      const on=ones.includes(m);txt(g,on?'1':'0',x0+k*c+c/2,y0+r*c+c/2,22,on?CL.ink:'#B8C3D2','center',on)}
+    const rr=(x,y,w,h,col,dash)=>{g.save();if(dash)g.setLineDash(dash);g.beginPath();g.roundRect(x,y,w,h,14);g.strokeStyle=col;g.lineWidth=3;g.stroke();g.restore()};
+    rr(x0+c+6,y0+6,2*c-12,c-12,CL.grn);rr(x0+2*c+6,y0+c+6,2*c-12,c-12,CL.grn);
+    rr(x0+2*c+16,y0+12,c-32,2*c-24,CL.red,[6,5]);
+    ovtxt(g,'A',x0+2*c-6,y0-40,15,CL.grn,'center',1);txt(g,'C',x0+2*c+7,y0-40,15,CL.grn,'center',1);
+    txt(g,'AB',x0+3*c+20,y0+2*c+16,14,CL.grn,'center',1);txt(g,'BC ✗',x0+2*c+c/2,y0+2*c+16,14,CL.red,'center',1);
+  }
+
+  /* 边角相邻 */
+  const edge=(id,cells,mode)=>{if(!has(id))return;const g=G(id);const ord=['00','01','11','10'],c=62,x0=72,y0=60;
+    line(g,x0-46,y0-46,x0,y0,CL.ink3,1.2);txt(g,'AB',x0-34,y0-12,13,CL.ink3,'center',1);txt(g,'CD',x0-10,y0-38,13,CL.ink3,'center',1);
+    ord.forEach((s,i)=>{txt(g,s,x0+i*c+c/2,y0-16,14,CL.ink2,'center',1);txt(g,s,x0-16,y0+i*c+c/2,14,CL.ink2,'center',1)});
+    for(let r=0;r<4;r++)for(let k=0;k<4;k++){const m=parseInt(ord[r]+ord[k],2),on=cells.includes(m);
+      box(g,x0+k*c,y0+r*c,c,c,on?'#EEF4FD':'#fff',CL.line,1.2);txt(g,on?'1':'0',x0+k*c+c/2,y0+r*c+c/2,20,on?CL.ink:'#C5CEDA','center',on)}
+    g.save();g.beginPath();g.rect(x0,y0,4*c,4*c);g.clip();g.strokeStyle=CL.red;g.lineWidth=3;
+    const rr=(x,y,w,h)=>{g.beginPath();g.roundRect(x,y,w,h,14);g.stroke()};
+    if(mode==='lr'){rr(x0-c,y0+c+5,2*c-6,2*c-10);rr(x0+3*c+6,y0+c+5,2*c,2*c-10)}
+    if(mode==='tb'){rr(x0+c+5,y0-c,2*c-10,2*c-6);rr(x0+c+5,y0+3*c+6,2*c-10,2*c)}
+    if(mode==='cn'){rr(x0-c,y0-c,2*c-6,2*c-6);rr(x0+3*c+6,y0-c,2*c,2*c-6);rr(x0-c,y0+3*c+6,2*c-6,2*c);rr(x0+3*c+6,y0+3*c+6,2*c,2*c)}
+    g.restore();
+  };
+  edge('cv-edge1',[4,6,12,14],'lr');edge('cv-edge2',[1,3,9,11],'tb');edge('cv-edge3',[0,2,8,10],'cn');
+
+  /* 公式法页：对偶规则 → 或与式 的箭头 */
+  if(has('dual-arrow')){
+    const st=document.getElementById('stage'),R=st.getBoundingClientRect(),sc=R.width/1280;
+    const a=has('dual-cell').getBoundingClientRect(),b=has('dual-box').getBoundingClientRect();
+    const x1=(a.right-R.left)/sc+14,y1=(a.top+a.height/2-R.top)/sc,x2=(b.left-R.left)/sc-6,y2=y1;
+    has('dual-arrow').innerHTML='<defs><marker id="ah" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1D5FC4"/></marker></defs>'+
+      '<path d="M'+x1+','+y1+' L'+x2+','+y2+'" stroke="#1D5FC4" stroke-width="2.5" fill="none" marker-end="url(#ah)"/>';
+  }
+};
+</script>
+<script>/* 逐步揭晓：当前页还有没出现的 .st 时，→ / 空格 / 滚轮先揭晓下一步，全部出现后才翻页 */
+(function(){const _sh=show;
+  show=function(i){if(i===cur+1){const L=[...document.querySelectorAll('#stage .st:not(.shown)')].sort((a,b)=>(+a.dataset.o||0)-(+b.dataset.o||0));if(L.length){L[0].classList.add('shown');return}}_sh(i)};
+})();
+</script>
+
+<script>/* 页码地址：打开「课件.html#p30」直达第 30 页；翻页时地址栏跟着变，并通知外层网页（课程网页用）。这段必须留在文件最末尾。 */
+(function(){if(typeof show!=='function')return;var first=location.hash,ready=false,_show=show;
+show=function(i){_show(i);if(!ready)return;try{var h='#p'+(cur+1);if(location.hash!==h)history.replaceState(null,'',h);
+if(window.parent!==window)window.parent.postMessage({type:'deck-page',page:cur+1,total:S.length},'*');}catch(e){}};
+function go(h){var m=(h||location.hash).match(/^#p(\d+)$/);if(m){var n=+m[1]-1;if(n!==cur)show(n);}}
+addEventListener('hashchange',function(){go();});
+function start(){if(ready)return;ready=true;if(first)go(first);else show(cur);}
+if(document.readyState==='complete')start();else addEventListener('load',start);})();
+</script>
+<style>
+#pgnav{position:fixed;right:10px;bottom:10px;z-index:99;display:flex;gap:8px;font:14px/1 system-ui,sans-serif;opacity:.75}
+#pgnav a,#pgnav button{display:flex;align-items:center;justify-content:center;min-width:40px;height:36px;padding:0 12px;border:1px solid #BFCAD9;border-radius:8px;background:#fff;color:#152438;text-decoration:none;cursor:pointer;font:inherit}
+:fullscreen #pgnav{display:none}
+@media print{#pgnav{display:none}}
+@media screen and (max-width:1279px),screen and (max-height:719px){#stage{position:absolute;left:50%;top:50%;margin:-360px 0 0 -640px}}
+</style>
+<nav id="pgnav" aria-label="翻页"><a href="/2026/12/24/co-theory-review/">合集</a><button type="button" data-k="ArrowLeft" aria-label="上一步">&#8592;</button><button type="button" data-k="ArrowRight" aria-label="下一步">&#8594;</button></nav>
+<script>(function(){var n=document.getElementById('pgnav');
+n.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;b.blur();
+dispatchEvent(new KeyboardEvent('keydown',{key:b.dataset.k,bubbles:true}));});})();</script>
+</body></html>
