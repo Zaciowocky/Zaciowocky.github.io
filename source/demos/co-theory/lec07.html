@@ -283,13 +283,23 @@ if(document.readyState==='complete')start();else addEventListener('load',start);
 </script>
 <style>
 #pgnav{position:fixed;right:10px;bottom:10px;z-index:99;display:flex;gap:8px;font:14px/1 system-ui,sans-serif;opacity:.75}
+#pgtoc{position:absolute;right:0;bottom:44px;display:flex;flex-direction:column;gap:6px;width:max-content;max-width:calc(100vw - 20px);max-height:calc(100vh - 70px);overflow:auto;overscroll-behavior:contain}
+#pgtoc[hidden]{display:none}
+#pgnav #pgtoc a{justify-content:flex-start;flex:none}
+#pgnav #pgtoc a[aria-current]{border-color:#1D5FC4;color:#1D5FC4;font-weight:700}
+#pgnav:has(#pgtoc:not([hidden])){opacity:1}
 #pgnav a,#pgnav button{display:flex;align-items:center;justify-content:center;min-width:40px;height:36px;padding:0 12px;border:1px solid #BFCAD9;border-radius:8px;background:#fff;color:#152438;text-decoration:none;cursor:pointer;font:inherit}
 :fullscreen #pgnav{display:none}
 @media print{#pgnav{display:none}}
 @media screen and (max-width:1279px),screen and (max-height:719px){#stage{position:absolute;left:50%;top:50%;margin:-360px 0 0 -640px}}
 </style>
-<nav id="pgnav" aria-label="翻页"><a href="/2026/12/24/co-theory-review/">合集</a><button type="button" data-k="ArrowLeft" aria-label="上一步">&#8592;</button><button type="button" data-k="ArrowRight" aria-label="下一步">&#8594;</button></nav>
-<script>(function(){var n=document.getElementById('pgnav');
-n.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;b.blur();
+<nav id="pgnav" aria-label="翻页"><div id="pgtoc" hidden><a href="lec01.html">第 1 讲 · 概论与组合逻辑</a><a href="lec02.html">第 2 讲 · 时序逻辑与状态机</a><a href="lec03.html">第 3 讲 · 主存储器</a><a href="lec04.html">第 4 讲 · MIPS 汇编</a><a href="lec05.html">第 5 讲 · CPU 与流水线</a><a href="lec06.html">第 6 讲 · Cache</a><a href="lec07.html" aria-current="page">第 7 讲 · 虚拟存储器</a><a href="lec08.html">第 8 讲 · 总线、I/O 与异常中断</a><a href="/2026/12/24/co-theory-review/">合集首页</a></div><button type="button" id="pgmenu" aria-expanded="false" aria-controls="pgtoc">合集</button><button type="button" data-k="ArrowLeft" aria-label="上一步">&#8592;</button><button type="button" data-k="ArrowRight" aria-label="下一步">&#8594;</button></nav>
+<script>(function(){var n=document.getElementById('pgnav'),t=document.getElementById('pgtoc'),m=document.getElementById('pgmenu');
+function open(v){t.hidden=!v;m.setAttribute('aria-expanded',v);}
+m.addEventListener('click',function(){m.blur();open(t.hidden);});
+t.addEventListener('wheel',function(e){e.stopPropagation();});
+document.addEventListener('click',function(e){if(!n.contains(e.target))open(false);});
+addEventListener('keydown',function(e){if(e.key==='Escape')open(false);});
+n.addEventListener('click',function(e){var b=e.target.closest('button[data-k]');if(!b)return;b.blur();
 dispatchEvent(new KeyboardEvent('keydown',{key:b.dataset.k,bubbles:true}));});})();</script>
 </body></html>
