@@ -114,6 +114,12 @@ table.tt{font-size:17px;border-collapse:collapse;width:auto}
 table.tt th,table.tt td{text-align:center;padding:5px 20px}
 svg text{font-family:inherit}
 .eq{font-family:var(--math);font-size:23px;line-height:1.9;color:var(--ink)}
+.slide.big{justify-content:center}
+.slide.big>.tag{margin-bottom:22px;align-items:baseline}
+.slide.big>.tag .num{font-size:24px;font-family:var(--sans);font-weight:700}
+.slide.big>.tag .txt{font-size:32px;font-weight:700;color:var(--ink);letter-spacing:0}
+.slide.big>.body-wrap{flex:0 0 auto}
+.slide.big table td:nth-child(-n+3){white-space:nowrap}
 </style>
 </head>
 <body>
@@ -188,6 +194,14 @@ function axes(g,L,R,T,B){g.beginPath();g.moveTo(L,T);g.lineTo(L,B);g.lineTo(R,B)
      const oldInit=init; init=function(){ oldInit(); ...新逻辑... };
    ============================================================ */
 function init(){
+  const sl=stage.querySelector('.slide:not(.divider)');
+  if(sl){const tg=sl.querySelector(':scope>.tag'),bw=sl.querySelector(':scope>.body-wrap');
+    if(tg&&bw){sl.classList.add('big');
+      const room=720-56-78-tg.offsetHeight-22;
+      for(let z=1.45;z>=0.85;z-=0.05){bw.style.zoom=z;
+        const h=bw.getBoundingClientRect().height/(stage.getBoundingClientRect().width/1280);
+        if(h<=room&&bw.scrollWidth<=bw.clientWidth+1)break;}
+    }}
   const has=id=>document.getElementById(id);
   /* 示例：
   if(has('cv-demo')){const g=G('cv-demo');
